@@ -267,3 +267,27 @@ table.list th.num { text-align: right; }
 .seq-skipped summary { cursor: pointer; font-weight: 700; display: flex; gap: 6px; align-items: center; min-height: 32px; }
 .seq-skipped ul { margin: 6px 0 0; padding-left: 20px; font-size: 14px; }
 @media (max-width: 640px) { .seq-pace { margin-left: 0; } .seq-list .st { display: none; } .seq-person > b { font-size: 19px; } }
+
+/* Sırayla gönder — otomatik gönderim (WhatsApp Business API) */
+.seq-mode { display: inline-flex; gap: 4px; padding: 4px; border-radius: 14px; background: #f1eef8; justify-self: start; flex-wrap: wrap; }
+.seq-mode button { display: inline-flex; align-items: center; gap: 6px; border: 0; background: transparent; border-radius: 10px; padding: 8px 12px; min-height: 38px; font: inherit; font-size: 13.5px; font-weight: 700; color: var(--ink-2); cursor: pointer; }
+.seq-mode button.on { background: #fff; color: var(--ink); box-shadow: 0 2px 8px -4px rgba(22, 20, 31, .35); }
+.seq-auto-head { display: flex; gap: 10px; align-items: flex-start; }
+.seq-auto-head svg { flex: none; margin-top: 3px; color: #16a34a; }
+.seq-auto-head p { margin: 2px 0 0; font-size: 13.5px; }
+.seq-auto-now { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 14.5px; }
+.seq-auto-err { display: flex; align-items: flex-start; gap: 8px; padding: 10px 12px; border-radius: 12px; background: #fef2f2; color: #991b1b; font-size: 13.5px; font-weight: 600; margin: 0; }
+.seq-auto-err svg { flex: none; margin-top: 2px; }
+.seq-auto .seq-pace button:disabled { opacity: .5; cursor: default; }
+.spin { animation: dm-spin 1s linear infinite; }
+@keyframes dm-spin { to { transform: rotate(360deg); } }
+.seq-list li.hata button { background: #fff7f7; border-color: #fecaca; }
+.seq-list li.hata .n { background: #ef4444; color: #fff; }
+.seq-list .nm .err { display: block; color: #b91c1c; font-weight: 500; font-size: 12.5px; white-space: normal; }
+.seq-api-note { font-size: 13.5px; color: var(--muted); }
+.seq-api-note summary { cursor: pointer; display: flex; align-items: center; gap: 6px; min-height: 32px; font-weight: 700; }
+.seq-api-note p { margin: 4px 0 0; max-width: 640px; }
+.seq-api-note code { font-size: 12.5px; background: #f1eef8; padding: 1px 5px; border-radius: 6px; }
+.seq { grid-template-columns: minmax(0, 1fr); }
+.seq > *, .seq-card > * { min-width: 0; }
+.seq-mode button { white-space: normal; text-align: left; }

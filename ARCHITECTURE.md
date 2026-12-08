@@ -76,5 +76,5 @@ npm run check       # ilk üçü birden — her değişiklikten sonra çalışt�
 
 1. **Veritabanı:** SQLite tek sunucu için yeterli. Birden çok sunucuya geçerken `lib/db.ts` + `lib/repo/` PostgreSQL'e uyarlanır.
 2. **Dosyalar:** `lib/storage.ts` nesne depolamaya (S3/R2/Supabase Storage) taşınır.
-3. **Mesajlaşma:** WhatsApp Business API / SMS için `lib/messaging.ts` eklenip `app/panel/[id]/wa` yerine kuyrukla gönderim yapılır.
+3. **Mesajlaşma:** WhatsApp Business Cloud API (isteğe bağlı, ortam değişkenleriyle) `lib/whatsappApi.ts` + `app/actions/whatsapp.ts` (kuyruktan tek öğe gönderir) + `components/panel/AutoSend.tsx` (tarayıcı sırayı yürütür). SMS eklenecekse aynı desen izlenir.
 4. **Mobil uygulama:** `app/api/` altındaki JSON uç noktaları genişletilerek aynı veri katmanı kullanılır.

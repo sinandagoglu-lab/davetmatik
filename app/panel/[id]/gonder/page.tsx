@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, Info, ListOrdered, RotateCcw, UserX } from "lucide-react";
+import { ArrowLeft, Info, ListOrdered, RotateCcw, UserX, Zap } from "lucide-react";
 import TopBar from "@/components/TopBar";
 import SendQueue, { type QueueView } from "@/components/panel/SendQueue";
 import { requireUser } from "@/lib/auth";
@@ -9,6 +9,7 @@ import { remindersFor } from "@/lib/reminders";
 import { buildQueue, composeMessage, SKIP_LABEL } from "@/lib/sendQueue";
 import { eventNames, formatPhone } from "@/lib/util";
 import { catColor } from "@/lib/catColors";
+import { isConfigured as waApiConfigured } from "@/lib/whatsappApi";
 import { filterGuests, panelData } from "@/components/panel/shared";
 
 export const metadata = { title: "Sırayla gönder" };
@@ -61,6 +62,7 @@ export default async function SequentialSend({ params, searchParams }: { params:
     if (!resend) p.set("yeniden", "1");
     return `/panel/${e.id}/gonder${p.size ? "?" + p : ""}`;
   })();
+  const api = waApiConfigured();
   const storeKey = `dm-sira-${e.id}-${reminder?.id ?? "davet"}-${sp.s ?? ""}-${sp.kat ?? ""}-${sp.q ?? ""}-${resend ? 1 : 0}`;
 
   return (
@@ -79,13 +81,24 @@ export default async function SequentialSend({ params, searchParams }: { params:
         <div className="seq-how">
           <Info size={16} aria-hidden="true" />
           <span>Sıra otomatik hazırlandı: önce hiç mesaj almamışlar, sonra davetiyeyi açmamışlar, sonra cevap vermemişler; aynı numaradaki kişiler tek mesajda birleşti.
-            Siz yalnızca <b>WhatsApp&apos;ta gönder</b>&apos;e basın; WhatsApp&apos;ta “Gönder”e dokunup geri dönünce sıradaki kişi açılır.</span>
+            {api
+              ? <> <b>Otomatik</b> modda mesajlar WhatsApp Business API ile sırayla kendiliğinden gider; <b>Elle</b> modda her numara için <b>WhatsApp&apos;ta gönder</b>&apos;e basarsınız.</>
+              : <> Siz yalnızca <b>WhatsApp&apos;ta gönder</b>&apos;e basın; WhatsApp&apos;ta “Gönder”e dokunup geri dönünce sıradaki kişi açılır.</>}</span>
         </div>
 
-        <SendQueue eventId={e.id} items={items} storeKey={storeKey} backHref={back} />
+        <SendQueue eventId={e.id} items={items} storeKey={storeKey} backHref={back} api={api} />
 
         <div className="seq-foot">
           <Link className="btn btn-sm" href={toggleResend}><RotateCcw size={14} /> {resend ? "Daha önce gönderilenleri çıkar" : "Daha önce gönderilenleri de ekle"}</Link>
+          {!api && (
+            <details className="seq-api-note">
+              <summary><Zap size={15} /> Tam otomatik gönderim: kurulmadı</summary>
+              <p>Tek tuşla, sizin dokunmanıza gerek kalmadan gönderim için resmî <b>WhatsApp Business API</b> gerekir
+                (Meta, konuşma başına ücretlendirir; onaylı bir mesaj şablonu ister). Sunucuda <code>WHATSAPP_TOKEN</code>,{" "}
+                <code>WHATSAPP_PHONE_NUMBER_ID</code> ve <code>WHATSAPP_TEMPLATE</code> ayarlanınca burada “Otomatik gönder” seçeneği açılır.
+                Ayrıntılar README dosyasında.</p>
+            </details>
+          )}
           {q.skipped.length > 0 && (
             <details className="seq-skipped">
               <summary><UserX size={15} /> Atlananlar ({q.skipped.length})</summary>

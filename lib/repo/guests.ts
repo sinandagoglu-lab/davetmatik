@@ -76,6 +76,15 @@ export const guests = {
     db().prepare("UPDATE guests SET viewed_at = datetime('now') WHERE id = ? AND viewed_at IS NULL").run(guestId);
   },
 
+  /** Automatic sending (WhatsApp Business API) succeeded: sent + message id, error cleared. */
+  markApiSent(guestId: number, msgId: string) {
+    db().prepare("UPDATE guests SET sent_at = datetime('now'), wa_msg_id = ?, wa_error = NULL WHERE id = ?").run(msgId, guestId);
+  },
+
+  markApiError(guestId: number, error: string) {
+    db().prepare("UPDATE guests SET wa_error = ? WHERE id = ?").run(error.slice(0, 500), guestId);
+  },
+
   markSent(guestId: number) {
     db().prepare("UPDATE guests SET sent_at = datetime('now') WHERE id = ?").run(guestId);
   },

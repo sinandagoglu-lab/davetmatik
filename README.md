@@ -34,8 +34,38 @@ Canlı ortamda paylaşım linklerinin doğru alan adıyla üretilmesi için `PUB
 - WhatsApp link önizlemesi (Open Graph görseli)
 - **Uygulama içi kılavuz:** her sayfada ilk girişte otomatik açılan tanıtım turu (ilgili bölümü vurgulayan kartlar), kapatılabilir ipucu kartları, Yardım menüsü ve `/kilavuz` kullanım kılavuzu sayfası
 
+## İsteğe bağlı: WhatsApp Business API ile tam otomatik gönderim
+Varsayılan gönderim **Sırayla gönder** ekranıdır: organizatör her numara için "WhatsApp'ta gönder"e basar (wa.me linki, ücretsiz).
+Resmî **WhatsApp Business Cloud API** (Meta Graph API) ayarlanırsa aynı ekranda **Otomatik (WhatsApp Business API)** modu açılır:
+tek tuşla liste sırayla, mesajlar arasında bekleyerek (varsayılan 3 sn) sunucudan gönderilir; durdurulabilir, hatalar kişi bazında gösterilir.
+Ayarlanmazsa her şey eskisi gibi çalışır. Gayriresmî WhatsApp otomasyonu (whatsapp-web.js, Baileys vb.) kullanılmaz.
+
+Ortam değişkenleri (veritabanına yazılmaz, depoya eklemeyin):
+
+| Değişken | Açıklama |
+|---|---|
+| `WHATSAPP_TOKEN` | Kalıcı (system user) erişim anahtarı — zorunlu |
+| `WHATSAPP_PHONE_NUMBER_ID` | Gönderen numaranın Phone number ID'si — zorunlu |
+| `WHATSAPP_TEMPLATE` | Meta'da **onaylı** mesaj şablonunun adı — zorunlu (24 saat penceresi dışındaki işletme mesajları şablon olmak zorunda) |
+| `WHATSAPP_TEMPLATE_LANG` | Şablon dil kodu, varsayılan `tr` |
+| `WHATSAPP_API_VERSION` | Graph API sürümü, varsayılan `v21.0` |
+
+Üç zorunlu değişkenden biri eksikse özellik "kurulmadı" sayılır. Şablon gövdesi **iki değişken** içermelidir
+(kategori: Utility veya Marketing; değişkenler satır sonu içeremez):
+
+```
+Merhaba {{1}}, sizi etkinliğimize davet ediyoruz. Kişisel davetiyeniz ve katılım bildirimi için: {{2}}
+```
+
+- `{{1}}` = davetli adı (aynı numarada birden fazla kişi varsa adlar virgülle: "Ali Yılmaz, Ayşe Yılmaz")
+- `{{2}}` = kişisel link (birden fazla kişide: "Ali Yılmaz: https://… · Ayşe Yılmaz: https://…")
+
+Hatırlatmalar da aynı şablonla gider, bu yüzden şablon metnini genel tutun. Meta konuşma başına ücretlendirir.
+Başarılı gönderimde davetli "Gönderildi" olur ve mesaj kimliği (`guests.wa_msg_id`) saklanır; hata `guests.wa_error`'a yazılır.
+Hız sınırı (130429 / 131056) gelirse gönderim bekleyip yeniden dener.
+
 ## Klasör yapısı
 Ayrıntılı açıklama için **ARCHITECTURE.md**.
 
 ## Sonraki adımlar
-Ödeme (iyzico/PayTR), WhatsApp Business API ile otomatik gönderim/hatırlatma, masa planı, QR ile giriş, PostgreSQL'e geçiş, mobil uygulama.
+Ödeme (iyzico/PayTR), WhatsApp mesaj durumu (webhook: iletildi/okundu), masa planı, QR ile giriş, PostgreSQL'e geçiş, mobil uygulama.

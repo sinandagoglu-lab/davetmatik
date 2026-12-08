@@ -83,6 +83,12 @@ export const MIGRATIONS: string[] = [
     ALTER TABLE events ADD COLUMN extra_json TEXT;
     ALTER TABLE guests ADD COLUMN category TEXT;
   `,
+  // 4 — automatic sending via WhatsApp Business Cloud API (lib/whatsappApi.ts):
+  //     last API message id and last API error per guest
+  `
+    ALTER TABLE guests ADD COLUMN wa_msg_id TEXT;
+    ALTER TABLE guests ADD COLUMN wa_error TEXT;
+  `,
 ];
 
 export function migrate(db: DatabaseSync) {
@@ -147,6 +153,10 @@ export type Guest = {
   responded_at: string | null; created_at: string;
   /** Category id (for "sinav" events: one of SinavExtra.categories[].id) */
   category: string | null;
+  /** Last WhatsApp Business API message id (automatic sending) */
+  wa_msg_id: string | null;
+  /** Last WhatsApp Business API error, cleared on success */
+  wa_error: string | null;
 };
 
 // node:sqlite returns null-prototype objects; normalise to plain objects for React.

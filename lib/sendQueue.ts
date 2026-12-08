@@ -4,7 +4,8 @@
  * WhatsApp does not allow an ordinary account to be driven by software, so Davetmatik never
  * sends on its own: it prepares an ordered queue and the organiser taps "Gönder" once per
  * number (WhatsApp opens with the text ready; coming back moves to the next one).
- * A future WhatsApp Business API provider can consume the same queue unattended.
+ * When the WhatsApp Business Cloud API is configured (lib/whatsappApi.ts) the same queue can
+ * also be sent automatically, one item per request (app/actions/whatsapp.ts).
  *
  * Pure functions — unit tested in tests/sendQueue.test.ts.
  */
@@ -109,4 +110,14 @@ export function composeMessage(
     "Aynı numaradaki diğer davetlilerimiz için kişisel linkler:",
     ...rest.map((g) => `• ${g.name}${tag(g) ? ` (${tag(g)})` : ""}: ${linkFor(g)}`),
   ].join("\n");
+}
+
+/**
+ * Body parameters for the WhatsApp Business API template (lib/whatsappApi.ts):
+ * {{1}} = name(s) of everyone sharing the number, {{2}} = their personal link(s).
+ */
+export function templateParams(gs: Pick<QueueGuest, "name" | "token">[], linkFor: (g: Pick<QueueGuest, "token">) => string): [string, string] {
+  const names = gs.map((g) => g.name).join(", ");
+  const links = gs.length === 1 ? linkFor(gs[0]) : gs.map((g) => `${g.name}: ${linkFor(g)}`).join(" · ");
+  return [names, links];
 }

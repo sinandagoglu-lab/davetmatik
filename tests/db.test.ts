@@ -11,6 +11,7 @@ test("migrate: boş veritabanı son sürüme gelir", () => {
   migrate(d);
   assert.equal(version(d), MIGRATIONS.length);
   assert.ok(columns(d, "users").includes("guide_state"));
+  assert.ok(columns(d, "guests").includes("wa_msg_id") && columns(d, "guests").includes("wa_error"), "şema 4: WhatsApp API alanları");
   migrate(d); // ikinci kez çalıştırmak güvenli
   assert.equal(version(d), MIGRATIONS.length);
 });
