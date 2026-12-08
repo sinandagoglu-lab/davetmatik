@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Davetmatik – Davetiye Düzenleyici (Prototip)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Great+Vibes&family=Playfair+Display:wght@400;700&family=Montserrat:wght@300;500;700&family=Dancing+Script:wght@500;700&family=Cinzel:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f8f7fb;--panel:#fff;--ink:#16141f;--muted:#747086;--line:#ebe8f2;--accent:#7c3aed;--grad:linear-gradient(135deg,#7c3aed,#c026d3 55%,#db2777);}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{display:flex;align-items:center;gap:12px;padding:12px 20px;border-bottom:1px solid var(--line);background:var(--panel)}
+header h1{font-size:18px;margin:0}
+header h1 span{color:var(--accent)}
+.backlink{font-size:14px;color:var(--muted);text-decoration:none;margin-right:6px}
+.backlink:hover{color:var(--ink)}
+.savestate{font-size:13px;color:var(--muted)}
+.helpbtn{margin-left:auto;border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 12px;font:inherit;font-size:13px;font-weight:700;color:var(--muted);cursor:pointer}
+.helpbtn:hover{color:var(--accent);border-color:var(--accent)}
+.modes{margin-left:8px!important}
+.tour-spot{position:fixed;border-radius:16px;box-shadow:0 0 0 4px rgba(192,38,211,.55),0 0 0 9999px rgba(15,10,25,.55);transition:all .3s;pointer-events:none;z-index:100}
+.tour-card{position:fixed;z-index:101;background:#fff;border-radius:18px;padding:16px 18px;width:340px;box-shadow:0 30px 70px -20px rgba(15,10,25,.5);font-size:14px}
+.tour-card h4{margin:6px 0;font-size:16px}.tour-card p{margin:0 0 12px;color:#3f3b4d;line-height:1.5}
+.tour-card .tb{display:flex;justify-content:space-between;gap:8px}
+.tour-card button{border:1px solid #dcd7e8;background:#fff;border-radius:9px;padding:7px 12px;font:inherit;font-weight:700;cursor:pointer}
+.tour-card button.go{background:var(--grad);color:#fff;border:0}
+.tour-card .k{font-size:12px;font-weight:700;color:var(--accent)}
+.savestate.ok{color:#1f8a5b}.savestate.err{color:#c0392b}
+@media (max-width:980px){main{grid-template-columns:1fr;height:auto}.stage{height:75vh;order:-1}aside{border:0!important;border-bottom:1px solid var(--line)!important}}
+.modes{margin-left:auto;display:flex;background:var(--bg);border-radius:10px;padding:3px}
+.modes button{border:0;background:none;padding:7px 14px;border-radius:8px;cursor:pointer;font-weight:600;color:var(--muted)}
+.modes button{font-family:inherit}.modes button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+main{display:grid;grid-template-columns:340px 1fr 260px;height:calc(100vh - 57px)}
+aside{background:var(--panel);overflow:auto;padding:16px;border-right:1px solid var(--line)}
+aside.right{border-right:0;border-left:1px solid var(--line)}
+h3{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:18px 0 8px}
+h3:first-child{margin-top:0}
+label{display:block;font-size:13px;margin:8px 0 4px;color:var(--muted)}
+input[type=text],input[type=date],input[type=time],select,textarea{width:100%;padding:10px 12px;border:1px solid #dcd7e8;border-radius:10px;font:inherit;font-size:14px;background:#fff}
+textarea{resize:vertical;min-height:60px}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 11px;font-size:13px;cursor:pointer}
+.chip.on{border-color:var(--accent);background:#f3edff;color:#6d28d9;font-weight:700}
+.tpls{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tpl{aspect-ratio:3/4;border-radius:8px;cursor:pointer;border:2px solid transparent;display:flex;align-items:flex-end;justify-content:center;font-size:11px;padding:4px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.tpl.on{border-color:var(--accent)}
+.btn{display:block;width:100%;padding:11px;border-radius:12px;font-family:inherit;border:1px solid var(--line);background:#fff;cursor:pointer;font-weight:600;margin-top:8px}
+.btn.primary{background:var(--grad);color:#fff;border:0;box-shadow:0 10px 24px -10px rgba(192,38,211,.6)}
+.btn.wa{background:#25d366;color:#fff;border-color:#25d366}
+.stage{display:flex;align-items:center;justify-content:center;padding:24px;overflow:hidden;position:relative}
+canvas{max-width:100%;max-height:100%;box-shadow:0 10px 40px rgba(0,0,0,.18);border-radius:6px;background:#ddd;touch-action:none}
+.hint{position:absolute;bottom:10px;left:0;right:0;text-align:center;font-size:12px;color:var(--muted)}
+.empty{color:var(--muted);font-size:13px;line-height:1.5}
+input[type=range]{width:100%;accent-color:var(--accent)}
+input[type=color]{width:100%;height:36px;border:1px solid var(--line);border-radius:8px;padding:2px;background:#fff}
+.free-only{display:none;margin-top:14px}
+body.free .free-only{display:block}
+.small{font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+  <a href="#" id="back" target="_top" class="backlink">← Panele dön</a>
+  <h1>Davetiye tasarımı</h1>
+  <span id="saveState" class="savestate"></span>
+  <button class="helpbtn" id="tourBtn" title="Düzenleyici turunu başlat">? Nasıl kullanılır</button>
+  <div class="modes" id="modes">
+    <button data-m="easy" class="on">Kolay mod</button>
+    <button data-m="free">Serbest mod</button>
+  </div>
+</header>
+<main>
+<aside>
+  <h3>1 · Etkinlik</h3>
+  <div class="chips" id="events"></div>
+
+  <h3>2 · Bilgiler</h3>
+  <div class="row">
+    <div><label>Gelin / 1. isim</label><input type="text" id="name1" value="Ayşe"></div>
+    <div><label>Damat / 2. isim</label><input type="text" id="name2" value="Mehmet"></div>
+  </div>
+  <div class="row">
+    <div><label>Tarih</label><input type="date" id="date" value="2027-06-12"></div>
+    <div><label>Saat</label><input type="time" id="time" value="19:30"></div>
+  </div>
+  <label>Mekân</label><input type="text" id="place" value="Çırağan Sarayı, İstanbul">
+  <label>Davet mesajı</label>
+  <textarea id="msg">Hayatımızın en mutlu gününde sizleri de aramızda görmekten mutluluk duyarız.</textarea>
+  <label>Davet eden aile</label><input type="text" id="family" value="Yılmaz ve Demir Aileleri">
+
+  <h3>3 · Fotoğraf</h3>
+  <input type="file" id="photo" accept="image/*" hidden>
+  <button class="btn" id="photoBtn">📷 Fotoğraf yükle</button>
+  <button class="btn" id="photoDel" style="display:none">Fotoğrafı kaldır</button>
+  <label>Yakınlaştır</label><input type="range" id="zoom" min="1" max="3" step="0.01" value="1">
+  <label>Karartma (yazı okunurluğu)</label><input type="range" id="dim" min="0" max="0.8" step="0.01" value="0.35">
+  <label>Bulanıklık</label><input type="range" id="blur" min="0" max="12" step="1" value="0">
+  <p class="small">İpucu: Fotoğrafı kaydırmak için tuvalde boş bir yere basılı tutup sürükleyin.</p>
+</aside>
+
+<section class="stage" id="stage">
+  <canvas id="cv"></canvas>
+  <div class="hint" id="hint">Kolay mod: bilgileri yazın, gerisini Davetmatik ayarlar.</div>
+</section>
+
+<aside class="right">
+  <h3>Şablon</h3>
+  <div class="tpls" id="tpls"></div>
+
+  <h3>Nerede paylaşılacak?</h3>
+  <div class="chips" id="formats"></div>
+
+  <div class="free-only" id="sel">
+    <h3>Seçili yazı</h3>
+    <div id="selBody" class="empty">Düzenlemek için tuvaldeki bir yazıya dokunun. Sürükleyerek taşıyabilirsiniz.</div>
+  </div>
+
+  <h3>Paylaş</h3>
+  <button class="btn primary" id="save">💾 Kaydet</button>
+  <button class="btn" id="dl">⬇ PNG olarak indir</button>
+  <p class="small" style="margin-top:8px">Kaydettiğiniz görsel davetiye sayfasında ve WhatsApp önizlemesinde kullanılır.</p>
+  <button class="btn" id="reset">Yerleşimi sıfırla</button>
+</aside>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const cv = $('cv'), ctx = cv.getContext('2d');
+
+const EVENTS = {
+  dugun:  {label:'Düğün',  title:'Düğünümüze Davetlisiniz', two:true, msg:'Hayatımızın en mutlu gününde sizleri de aramızda görmekten mutluluk duyarız.'},
+  nisan:  {label:'Nişan',  title:'Nişanımıza Davetlisiniz', two:true, msg:'Bir ömür sürecek yolculuğumuzun ilk adımında yanımızda olmanızı dileriz.'},
+  kina:   {label:'Kına',   title:'Kına Gecemize Davetlisiniz', two:false, msg:'Gelinimizin kına gecesinde bu güzel geleneği birlikte yaşatalım.'},
+  sunnet: {label:'Sünnet', title:'Sünnet Düğünümüze Davetlisiniz', two:false, msg:'Oğlumuzun bu mutlu gününde sizleri de aramızda görmek isteriz.'},
+  dogum:  {label:'Doğum günü', title:'Doğum Günü Partisine Davetlisiniz', two:false, msg:'Pasta, oyunlar ve sürprizler seni bekliyor!'},
+  soz:    {label:'Söz', title:'Söz Merasimimize Davetlisiniz', two:true, msg:'Bu güzel günümüzde sizleri de aramızda görmek isteriz.'},
+  mevlit: {label:'Mevlit', title:'Mevlidimize Davetlisiniz', two:false, msg:'Okutacağımız mevlide teşriflerinizi rica ederiz.'},
+  kurum:  {label:'Kurumsal', title:'Etkinliğimize Davetlisiniz', two:false, msg:'Etkinliğimizde sizi de aramızda görmekten onur duyarız.'},
+};
+const FORMATS = {
+  story:{label:'Instagram / WhatsApp Durum', w:1080,h:1920},
+  post: {label:'Instagram Gönderi', w:1080,h:1350},
+  kare: {label:'Kare (WhatsApp)', w:1080,h:1080},
+  a5:   {label:'Baskı A5', w:1748,h:2480},
+  yatay:{label:'Yatay / E-posta', w:1920,h:1080},
+};
+const TEMPLATES = {
+  altin:  {label:'Klasik Altın', bg:['#2a2118','#4a3a28'], ink:'#f3dfb0', sub:'#e9dcc4', script:'Great Vibes', serif:'Playfair Display', frame:'double'},
+  beyaz:  {label:'Minimal', bg:['#fbfaf7','#efe9e1'], ink:'#2b2622', sub:'#6d645c', script:'Playfair Display', serif:'Montserrat', frame:'thin', dark:true},
+  cicek:  {label:'Pudra Çiçek', bg:['#f7d9d9','#e8b7c0'], ink:'#7a3448', sub:'#7a4a55', script:'Dancing Script', serif:'Playfair Display', frame:'flowers', dark:true},
+  gece:   {label:'Gece Mavisi', bg:['#0f1c3a','#26365f'], ink:'#f1f4ff', sub:'#c9d3f2', script:'Great Vibes', serif:'Cinzel', frame:'stars'},
+  zumrut: {label:'Zümrüt', bg:['#0f3b33','#1e5a4c'], ink:'#e9d7a6', sub:'#d8e6df', script:'Great Vibes', serif:'Cinzel', frame:'double'},
+  cocuk:  {label:'Renkli', bg:['#ffe39a','#8fd3fe'], ink:'#2a3d7a', sub:'#2a3d7a', script:'Dancing Script', serif:'Montserrat', frame:'dots', dark:true},
+};
+
+const state = {
+  mode:'easy', event:'dugun', format:'story', tpl:'altin',
+  img:null, imgX:0, imgY:0, zoom:1, dim:.35, blur:0,
+  els:[], sel:null,
+};
+
+function fields(){
+  return {
+    name1:$('name1').value, name2:$('name2').value, date:$('date').value, time:$('time').value,
+    place:$('place').value, msg:$('msg').value, family:$('family').value,
+  };
+}
+function fmtDate(d){
+  if(!d) return '';
+  const dt = new Date(d+'T12:00:00');
+  return dt.toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric',weekday:'long'});
+}
+function textFor(el){
+  const f = fields(), ev = EVENTS[state.event];
+  switch(el.bind){
+    case 'title': return ev.title;
+    case 'names': return ev.two ? `${f.name1}  &  ${f.name2}` : f.name1;
+    case 'msg': return f.msg;
+    case 'date': return fmtDate(f.date);
+    case 'time': return f.time ? 'Saat ' + f.time : '';
+    case 'place': return f.place;
+    case 'family': return f.family;
+    default: return el.text || '';
+  }
+}
+
+// Default layout: positions are fractions of canvas, size is fraction of min(w,h)
+function defaultLayout(){
+  const t = TEMPLATES[state.tpl];
+  const land = FORMATS[state.format].w > FORMATS[state.format].h;
+  const k = land ? .9 : 1;
+  state.els = [
+    {bind:'title',  x:.5, y:land?.2:.22, size:.042*k, font:t.serif, color:t.sub, upper:true, spacing:.18},
+    {bind:'names',  x:.5, y:land?.36:.34, size:.11*k, font:t.script, color:t.ink},
+    {bind:'msg',    x:.5, y:land?.52:.46, size:.036*k, font:t.serif, color:t.sub, wrap:land?.6:.78, italic:true},
+    {bind:'date',   x:.5, y:land?.66:.6,  size:.048*k, font:t.serif, color:t.ink, bold:true},
+    {bind:'time',   x:.5, y:land?.73:.65, size:.04*k,  font:t.serif, color:t.sub},
+    {bind:'place',  x:.5, y:land?.8:.71,  size:.04*k,  font:t.serif, color:t.sub, wrap:.8},
+    {bind:'family', x:.5, y:land?.9:.84,  size:.034*k, font:t.serif, color:t.sub, italic:true},
+  ];
+  state.sel = null;
+  renderSel();
+}
+
+function setSize(){
+  const f = FORMATS[state.format];
+  cv.width = f.w; cv.height = f.h;
+}
+
+function wrapLines(text, maxW){
+  const words = text.split(/\s+/); const lines=[]; let cur='';
+  for(const w of words){
+    const test = cur ? cur+' '+w : w;
+    if(ctx.measureText(test).width > maxW && cur){ lines.push(cur); cur=w; } else cur=test;
+  }
+  if(cur) lines.push(cur);
+  return lines;
+}
+
+function fontStr(el, px){
+  return `${el.italic?'italic ':''}${el.bold?'700 ':'400 '}${px}px "${el.font}", Georgia, serif`;
+}
+
+function drawFrame(t){
+  const W=cv.width,H=cv.height,m=Math.min(W,H)*.045;
+  ctx.save(); ctx.strokeStyle=t.ink; ctx.globalAlpha=.75;
+  if(t.frame==='double'){
+    ctx.lineWidth=Math.max(2,W*.003); ctx.strokeRect(m,m,W-2*m,H-2*m);
+    ctx.lineWidth=Math.max(1,W*.0015); ctx.strokeRect(m*1.5,m*1.5,W-3*m,H-3*m);
+    // corner ornaments
+    const r=m*1.2; ctx.fillStyle=t.ink;
+    for(const [cx,cy] of [[m*1.5,m*1.5],[W-m*1.5,m*1.5],[m*1.5,H-m*1.5],[W-m*1.5,H-m*1.5]]){
+      ctx.beginPath(); ctx.moveTo(cx,cy-r*.5); ctx.lineTo(cx+r*.5,cy); ctx.lineTo(cx,cy+r*.5); ctx.lineTo(cx-r*.5,cy); ctx.closePath(); ctx.fill();
+    }
+  } else if(t.frame==='thin'){
+    ctx.lineWidth=Math.max(1,W*.0015); ctx.strokeRect(m,m,W-2*m,H-2*m);
+  } else if(t.frame==='flowers'){
+    const petals=(cx,cy,r,c)=>{ctx.fillStyle=c;for(let i=0;i<5;i++){const a=i*Math.PI*2/5;ctx.beginPath();ctx.ellipse(cx+Math.cos(a)*r*.6,cy+Math.sin(a)*r*.6,r*.55,r*.35,a,0,Math.PI*2);ctx.fill();}ctx.fillStyle='#f4d58d';ctx.beginPath();ctx.arc(cx,cy,r*.25,0,7);ctx.fill();};
+    ctx.globalAlpha=.85; const r=Math.min(W,H)*.06;
+    [[.08,.06,1],[.18,.03,.7],[.03,.16,.75],[.92,.94,1],[.82,.97,.7],[.97,.84,.75]].forEach(([x,y,s],i)=>petals(W*x,H*y,r*s,i%2?'#ffffffcc':'#d9728acc'));
+  } else if(t.frame==='stars'){
+    ctx.fillStyle=t.ink; let seed=7; const rnd=()=>{seed=(seed*9301+49297)%233280;return seed/233280;};
+    for(let i=0;i<90;i++){const x=rnd()*W,y=rnd()*H*.18+(i%2?H*.82:0);ctx.globalAlpha=.3+rnd()*.6;ctx.beginPath();ctx.arc(x,y,rnd()*W*.003+1,0,7);ctx.fill();}
+    ctx.globalAlpha=.8; ctx.beginPath(); ctx.arc(W*.82,H*.09,Math.min(W,H)*.05,0,7); ctx.fill();
+    ctx.globalCompositeOperation='destination-out'; ctx.beginPath(); ctx.arc(W*.84,H*.08,Math.min(W,H)*.045,0,7); ctx.fill();
+  } else if(t.frame==='dots'){
+    const cs=['#ff6b6b','#4ecdc4','#ffd93d','#6c5ce7','#ff9ff3'];let seed=3;const rnd=()=>{seed=(seed*9301+49297)%233280;return seed/233280;};
+    for(let i=0;i<70;i++){ctx.fillStyle=cs[i%5];ctx.globalAlpha=.8;const y=rnd()<.5?rnd()*H*.15:H-rnd()*H*.15;ctx.beginPath();ctx.arc(rnd()*W,y,Math.min(W,H)*(.006+rnd()*.012),0,7);ctx.fill();}
+  }
+  ctx.restore();
+}
+
+function draw(){
+  const W=cv.width,H=cv.height,t=TEMPLATES[state.tpl];
+  ctx.clearRect(0,0,W,H);
+  // background
+  if(state.img){
+    const im=state.img, s=Math.max(W/im.width,H/im.height)*state.zoom;
+    const iw=im.width*s, ih=im.height*s;
+    // clamp pan
+    const maxX=(iw-W)/2, maxY=(ih-H)/2;
+    state.imgX=Math.max(-maxX,Math.min(maxX,state.imgX));
+    state.imgY=Math.max(-maxY,Math.min(maxY,state.imgY));
+    ctx.save(); if(state.blur) ctx.filter=`blur(${state.blur*W/1080}px)`;
+    ctx.drawImage(im,(W-iw)/2+state.imgX,(H-ih)/2+state.imgY,iw,ih); ctx.restore();
+    ctx.fillStyle=t.dark?`rgba(255,255,255,${state.dim})`:`rgba(0,0,0,${state.dim})`; ctx.fillRect(0,0,W,H);
+  } else {
+    const g=ctx.createLinearGradient(0,0,W,H); g.addColorStop(0,t.bg[0]); g.addColorStop(1,t.bg[1]);
+    ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+  }
+  drawFrame(t);
+  // texts
+  const base=Math.min(W,H);
+  for(const el of state.els){
+    const txt=textFor(el); if(!txt){el.box=null;continue;}
+    let px=Math.round(el.size*base*(H>W?1.05:1));
+    ctx.font=fontStr(el,px);
+    if(!el.wrap){ // auto-fit single line inside the frame
+      if(ctx.letterSpacing!==undefined) ctx.letterSpacing=(el.spacing?px*el.spacing:0)+'px';
+      const w0=ctx.measureText(el.upper?txt.toLocaleUpperCase('tr-TR'):txt).width, maxW=W*.84;
+      if(w0>maxW){ px=Math.floor(px*maxW/w0); ctx.font=fontStr(el,px); }
+    } ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillStyle=el.color;
+    if(ctx.letterSpacing!==undefined) ctx.letterSpacing=(el.spacing?px*el.spacing:0)+'px';
+    let lines=[el.upper?txt.toLocaleUpperCase('tr-TR'):txt];
+    if(el.wrap) lines=wrapLines(lines[0],el.wrap*W);
+    const lh=px*1.3, cx=el.x*W, cy=el.y*H, top=cy-(lines.length-1)*lh/2;
+    ctx.save();
+    if(state.img){ctx.shadowColor=t.dark?'rgba(255,255,255,.6)':'rgba(0,0,0,.55)';ctx.shadowBlur=px*.25;}
+    if(el.shadow){ctx.shadowColor='rgba(0,0,0,.7)';ctx.shadowBlur=px*.3;}
+    lines.forEach((l,i)=>ctx.fillText(l,cx,top+i*lh));
+    ctx.restore();
+    const w=Math.max(...lines.map(l=>ctx.measureText(l).width)), h=lines.length*lh;
+    el.box={x:cx-w/2-px*.2,y:cy-h/2,w:w+px*.4,h};
+    if(ctx.letterSpacing!==undefined) ctx.letterSpacing='0px';
+  }
+  // selection
+  if(state.mode==='free' && state.sel && state.sel.box){
+    const b=state.sel.box; ctx.save(); ctx.setLineDash([W*.012,W*.008]); ctx.lineWidth=Math.max(2,W*.0025);
+    ctx.strokeStyle='#3b82f6'; ctx.strokeRect(b.x,b.y,b.w,b.h); ctx.restore();
+  }
+}
+
+// ---------- Interaction ----------
+let drag=null;
+function toCanvas(e){const r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)*cv.width/r.width,y:(e.clientY-r.top)*cv.height/r.height};}
+function hit(p){for(let i=state.els.length-1;i>=0;i--){const b=state.els[i].box;if(b&&p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+b.h)return state.els[i];}return null;}
+cv.addEventListener('pointerdown',e=>{
+  const p=toCanvas(e); cv.setPointerCapture(e.pointerId);
+  const el = state.mode==='free' ? hit(p) : null;
+  if(el){ state.sel=el; drag={type:'el',el,ox:p.x-el.x*cv.width,oy:p.y-el.y*cv.height}; renderSel(); }
+  else { if(state.mode==='free'){state.sel=null;renderSel();} if(state.img) drag={type:'img',sx:p.x,sy:p.y,ix:state.imgX,iy:state.imgY}; }
+  draw();
+});
+cv.addEventListener('pointermove',e=>{
+  const p=toCanvas(e);
+  if(!drag){ cv.style.cursor = state.mode==='free'&&hit(p)?'move':(state.img?'grab':'default'); return; }
+  if(drag.type==='el'){
+    let x=(p.x-drag.ox)/cv.width, y=(p.y-drag.oy)/cv.height;
+    if(Math.abs(x-.5)<.015) x=.5; // snap to center
+    drag.el.x=Math.max(0,Math.min(1,x)); drag.el.y=Math.max(0,Math.min(1,y));
+  } else { state.imgX=drag.ix+(p.x-drag.sx); state.imgY=drag.iy+(p.y-drag.sy); }
+  draw();
+});
+cv.addEventListener('pointerup',()=>drag=null);
+
+// ---------- Selected element panel ----------
+const FONTS=['Great Vibes','Dancing Script','Playfair Display','Cinzel','Montserrat'];
+const BIND_LABEL={title:'Başlık',names:'İsimler',msg:'Davet mesajı',date:'Tarih',time:'Saat',place:'Mekân',family:'Davet eden',custom:'Serbest yazı'};
+function renderSel(){
+  const b=$('selBody'), el=state.sel;
+  if(!el){ b.className='empty'; b.innerHTML='Düzenlemek için tuvaldeki bir yazıya dokunun. Sürükleyerek taşıyabilirsiniz.<button class="btn" id="addTxt">+ Yeni yazı ekle</button>'; $('addTxt').onclick=addText; return; }
+  b.className='';
+  b.innerHTML=`<p class="small"><b>${BIND_LABEL[el.bind]||'Yazı'}</b></p>
+   ${el.bind==='custom'?'<label>Metin</label><input type="text" id="sText">':''}
+   <label>Yazı tipi</label><select id="sFont">${FONTS.map(f=>`<option ${f===el.font?'selected':''}>${f}</option>`).join('')}</select>
+   <label>Boyut</label><input type="range" id="sSize" min=".015" max=".2" step=".001" value="${el.size}">
+   <label>Renk</label><input type="color" id="sColor" value="${el.color.slice(0,7)}">
+   <div class="chips" style="margin-top:8px">
+     <span class="chip ${el.bold?'on':''}" id="sBold"><b>K</b>alın</span>
+     <span class="chip ${el.italic?'on':''}" id="sIt"><i>İtalik</i></span>
+     <span class="chip ${el.shadow?'on':''}" id="sSh">Gölge</span>
+     <span class="chip" id="sCenter">Ortala</span>
+   </div>
+   <button class="btn" id="sDel">Bu yazıyı kaldır</button>`;
+  const up=()=>{draw();};
+  if($('sText')){$('sText').value=el.text;$('sText').oninput=e=>{el.text=e.target.value;up();};}
+  $('sFont').onchange=e=>{el.font=e.target.value;up();};
+  $('sSize').oninput=e=>{el.size=+e.target.value;up();};
+  $('sColor').oninput=e=>{el.color=e.target.value;up();};
+  $('sBold').onclick=()=>{el.bold=!el.bold;renderSel();up();};
+  $('sIt').onclick=()=>{el.italic=!el.italic;renderSel();up();};
+  $('sSh').onclick=()=>{el.shadow=!el.shadow;renderSel();up();};
+  $('sCenter').onclick=()=>{el.x=.5;up();};
+  $('sDel').onclick=()=>{state.els=state.els.filter(x=>x!==el);state.sel=null;renderSel();up();};
+}
+function addText(){
+  const t=TEMPLATES[state.tpl];
+  const el={bind:'custom',text:'Yeni yazı',x:.5,y:.5,size:.05,font:t.serif,color:t.ink};
+  state.els.push(el); state.sel=el; renderSel(); draw();
+}
+
+// ---------- UI wiring ----------
+function chips(container, obj, key, onPick){
+  const c=$(container); c.innerHTML='';
+  for(const [k,v] of Object.entries(obj)){
+    const s=document.createElement('span'); s.className='chip'+(state[key]===k?' on':''); s.textContent=v.label;
+    s.onclick=()=>{state[key]=k; chips(container,obj,key,onPick); onPick&&onPick();}; c.appendChild(s);
+  }
+}
+function tpls(){
+  const c=$('tpls'); c.innerHTML='';
+  for(const [k,t] of Object.entries(TEMPLATES)){
+    const d=document.createElement('div'); d.className='tpl'+(state.tpl===k?' on':'');
+    d.style.background=`linear-gradient(135deg,${t.bg[0]},${t.bg[1]})`; d.textContent=t.label;
+    d.onclick=()=>{state.tpl=k; tpls(); defaultLayout(); draw();}; c.appendChild(d);
+  }
+}
+let lastEvent='dugun';
+function eventUI(){ const two=EVENTS[state.event].two; $('name2').parentElement.style.display=two?'':'none'; $('name1').previousElementSibling.textContent=two?'Gelin / 1. isim':'İsim'; }
+function onEvent(){ if($('msg').value===EVENTS[lastEvent].msg) $('msg').value=EVENTS[state.event].msg; lastEvent=state.event; eventUI(); dirty(); draw(); }
+chips('events',EVENTS,'event',onEvent);
+chips('formats',FORMATS,'format',()=>{setSize();defaultLayout();draw();});
+tpls();
+['name1','name2','date','time','place','msg','family'].forEach(id=>$(id).addEventListener('input',draw));
+$('zoom').oninput=e=>{state.zoom=+e.target.value;draw();};
+$('dim').oninput=e=>{state.dim=+e.target.value;draw();};
+$('blur').oninput=e=>{state.blur=+e.target.value;draw();};
+$('photoBtn').onclick=()=>$('photo').click();
+$('photo').onchange=e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const src=new Image(); src.onload=()=>{
+    // shrink large phone photos before upload (max 2000px, JPEG)
+    const k=Math.min(1,2000/Math.max(src.width,src.height)); const c=document.createElement('canvas');
+    c.width=Math.round(src.width*k); c.height=Math.round(src.height*k); c.getContext('2d').drawImage(src,0,0,c.width,c.height);
+    photoData=c.toDataURL('image/jpeg',.86); photoState='new';
+    const im=new Image(); im.onload=()=>{state.img=im;state.imgX=state.imgY=0;$('photoDel').style.display='';dirty();draw();}; im.src=photoData;
+  };
+  src.src=URL.createObjectURL(f);
+};
+$('photoDel').onclick=()=>{state.img=null;photoState='removed';photoData=null;$('photoDel').style.display='none';dirty();draw();};
+$('modes').onclick=e=>{
+  const m=e.target.dataset.m; if(!m) return; state.mode=m;
+  document.querySelectorAll('#modes button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
+  document.body.classList.toggle('free',m==='free');
+  $('hint').textContent = m==='free' ? 'Serbest mod: yazılara dokunup sürükleyin, sağ panelden yazı tipi, boyut ve rengi değiştirin.' : 'Kolay mod: bilgileri yazın, gerisini Davetmatik ayarlar.';
+  if(m==='free') renderSel(); draw();
+};
+$('reset').onclick=()=>{defaultLayout();draw();};
+$('dl').onclick=()=>{const a=document.createElement('a');a.download=`davetiye-${state.format}.png`;a.href=cv.toDataURL('image/png');a.click();};
+
+
+// Expose for demos/tests
+window.__dm={state,draw,defaultLayout,setSize,tpls};
+
+// ---------- Server integration ----------
+const EID=new URLSearchParams(location.search).get('e');
+let photoData=null, photoState='keep', isDirty=false;
+function dirty(){ isDirty=true; const s=$('saveState'); s.className='savestate'; s.textContent='Kaydedilmemiş değişiklikler'; }
+['name1','name2','date','time','place','msg','family','zoom','dim','blur'].forEach(id=>$(id).addEventListener('input',dirty));
+cv.addEventListener('pointerup',()=>{ if(state.mode==='free'||state.img) dirty(); });
+document.addEventListener('click',e=>{ if(e.target.closest('#tpls,#formats,#selBody,#reset')) dirty(); });
+window.addEventListener('beforeunload',e=>{ if(isDirty){ e.preventDefault(); e.returnValue=''; } });
+$('back').href = EID ? `/panel/${EID}` : '/panel';
+
+function designJSON(){
+  return { tpl:state.tpl, format:state.format, zoom:state.zoom, dim:state.dim, blur:state.blur,
+           imgX:state.imgX, imgY:state.imgY, els:state.els.map(({box,...el})=>el) };
+}
+async function save(){
+  if(!EID) return;
+  const btn=$('save'), st=$('saveState'); btn.disabled=true; btn.textContent='Kaydediliyor…';
+  state.sel=null; draw(); // no selection outline in saved image
+  try{
+    const r=await fetch(`/api/etkinlik/${EID}`,{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',
+      body:JSON.stringify({ png:cv.toDataURL('image/png'), photo: photoState==='new'?photoData:photoState==='removed'?null:'keep',
+        design:designJSON(), fields:{type:state.event,name1:$('name1').value,name2:$('name2').value,date:$('date').value,time:$('time').value,
+        place:$('place').value,message:$('msg').value,family:$('family').value} })});
+    if(!r.ok) throw new Error((await r.json().catch(()=>({}))).error||'Kaydedilemedi');
+    photoState='keep'; isDirty=false; st.className='savestate ok'; st.textContent='✓ Kaydedildi';
+    btn.textContent='✓ Kaydedildi — panele dön'; btn.onclick=()=>{ window.top.location.href=`/panel/${EID}`; };
+    setTimeout(()=>{ btn.textContent='💾 Kaydet'; btn.onclick=save; },4000);
+  }catch(err){ st.className='savestate err'; st.textContent='Hata: '+err.message; btn.textContent='💾 Kaydet'; }
+  btn.disabled=false; renderSel();
+}
+$('save').onclick=save;
+
+async function boot(){
+  setSize(); defaultLayout();
+  if(!EID){ draw(); return; }
+  try{
+    const d=await (await fetch(`/api/etkinlik/${EID}`,{credentials:'same-origin'})).json();
+    if(d.error) throw new Error(d.error);
+    const set=(id,v)=>{ if(v!=null) $(id).value=v; };
+    set('name1',d.name1); $('name2').value=d.name2||''; $('date').value=d.date||''; $('time').value=d.time||'';
+    $('place').value=d.place||''; $('family').value=d.family||'';
+    if(EVENTS[d.type]){ state.event=d.type; lastEvent=d.type; }
+    $('msg').value=d.message||EVENTS[state.event].msg;
+    const g=d.design;
+    if(g){
+      Object.assign(state,{tpl:g.tpl||state.tpl,format:g.format||state.format,zoom:g.zoom??1,dim:g.dim??.35,blur:g.blur??0,imgX:g.imgX||0,imgY:g.imgY||0});
+      setSize(); if(Array.isArray(g.els)&&g.els.length) state.els=g.els; else defaultLayout();
+      $('zoom').value=state.zoom; $('dim').value=state.dim; $('blur').value=state.blur;
+    } else defaultLayout();
+    chips('events',EVENTS,'event',onEvent); chips('formats',FORMATS,'format',()=>{setSize();defaultLayout();draw();}); tpls(); eventUI();
+    if(d.photo){ const im=new Image(); im.onload=()=>{ state.img=im; $('photoDel').style.display=''; draw(); }; im.src=d.photo; }
+    if(!g){ $('saveState').textContent='İlk tasarımınızı yapın ve kaydedin'; }
+    if(!d.tourDone) setTimeout(tour,700);
+  }catch(err){ $('saveState').className='savestate err'; $('saveState').textContent='Etkinlik yüklenemedi: '+err.message; }
+  draw();
+}
+// ---------- Guided tour ----------
+const TOUR=[
+  {t:'#modes',h:'İki düzenleme modu',p:'Kolay modda sadece bilgileri yazarsın, yerleşimi biz ayarlarız. Serbest modda yazılara dokunup istediğin yere sürükler; yazı tipini, rengini ve boyutunu değiştirirsin.'},
+  {t:'#photoBtn',h:'Kendi fotoğrafını ekle',p:'Fotoğrafını arka plan yap. Tuvalde boş bir yere basılı tutup sürükleyerek konumlandır; "Karartma" yazıların okunmasını kolaylaştırır.'},
+  {t:'#tpls',h:'Şablon seç',p:'Renk ve süsleme şablonlarından birini seç. Fotoğraf yüklediysen şablonun çerçevesi ve yazı renkleri fotoğrafın üzerine gelir.'},
+  {t:'#formats',h:'Nerede paylaşacaksın?',p:'Instagram hikâye, gönderi, kare WhatsApp görseli, A5 baskı veya yatay e-posta boyutu. Seçtiğin boyuta göre yerleşim kendini ayarlar.'},
+  {t:'#save',h:'Kaydetmeyi unutma',p:'Kaydettiğin görsel davetiye sayfanda ve WhatsApp link önizlemesinde kullanılır. Sonra panele dönüp davetlilerini ekleyebilirsin.'},
+];
+function tour(){
+  let i=0; const spot=document.createElement('div'); spot.className='tour-spot'; const card=document.createElement('div'); card.className='tour-card';
+  document.body.append(spot,card);
+  const end=()=>{ spot.remove(); card.remove(); removeEventListener('resize',show); if(EID) fetch('/api/rehber',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:'tur:editor'})}); };
+  function show(){
+    const s=TOUR[i], el=document.querySelector(s.t); el.scrollIntoView({block:'nearest'}); const r=el.getBoundingClientRect();
+    Object.assign(spot.style,{top:r.top-6+'px',left:r.left-6+'px',width:r.width+12+'px',height:r.height+12+'px'});
+    card.innerHTML=`<div class="k">Kılavuz · ${i+1}/${TOUR.length}</div><h4>${s.h}</h4><p>${s.p}</p><div class="tb"><button data-a="skip">${i?'Geri':'Atla'}</button><button class="go" data-a="next">${i==TOUR.length-1?'Anladım':'İleri →'}</button></div>`;
+    const W=Math.min(340,innerWidth-32); card.style.width=W+'px';
+    let left=Math.max(16,Math.min(r.left+r.width/2-W/2,innerWidth-W-16)), top=r.bottom+18;
+    if(top+200>innerHeight) top=Math.max(16,r.top-18-card.offsetHeight);
+    if(r.left>innerWidth*.6){ left=Math.max(16,r.left-W-18); top=Math.max(16,Math.min(r.top,innerHeight-card.offsetHeight-16)); }
+    else if(r.right<innerWidth*.35 && r.height>200){ left=r.right+18; top=Math.max(16,Math.min(r.top,innerHeight-card.offsetHeight-16)); }
+    card.style.left=left+'px'; card.style.top=top+'px';
+  }
+  card.onclick=e=>{ const a=e.target.dataset.a; if(!a) return;
+    if(a==='next'){ if(i==TOUR.length-1) return end(); i++; } else { if(!i) return end(); i--; } show(); };
+  addEventListener('resize',show); show();
+}
+$('tourBtn').onclick=tour;
+
+boot();
+document.fonts && document.fonts.ready.then(draw);
+</script>
+</body>
+</html>
