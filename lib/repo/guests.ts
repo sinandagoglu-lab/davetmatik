@@ -24,8 +24,8 @@ export const guests = {
 
   add(eventId: number, g: ParsedGuest): string {
     const token = randomToken(8);
-    db().prepare("INSERT INTO guests (event_id, token, name, phone, max_people) VALUES (?, ?, ?, ?, ?)")
-      .run(eventId, token, g.name, g.phone, clampPeople(g.maxPeople));
+    db().prepare("INSERT INTO guests (event_id, token, name, phone, max_people, category) VALUES (?, ?, ?, ?, ?, ?)")
+      .run(eventId, token, g.name, g.phone, clampPeople(g.maxPeople), g.category ?? null);
     return token;
   },
 
@@ -51,13 +51,18 @@ export const guests = {
   },
 
   /** Visitor of an open invitation adds themself. Returns their personal token. */
-  selfRegister(eventId: number, g: { name: string; phone: string | null; status: GuestStatus; count: number; note: string | null }): string {
+  selfRegister(eventId: number, g: { name: string; phone: string | null; status: GuestStatus; count: number; note: string | null; category?: string | null }): string {
     const token = randomToken(8);
     const attending = g.status === "katiliyor" ? clampPeople(g.count) : 0;
-    db().prepare(`INSERT INTO guests (event_id, token, name, phone, max_people, status, attending_count, note, self_registered, responded_at)
-                  VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, datetime('now'))`)
-      .run(eventId, token, g.name, g.phone, Math.max(1, attending), g.status, attending, g.note);
+    db().prepare(`INSERT INTO guests (event_id, token, name, phone, max_people, status, attending_count, note, self_registered, responded_at, category)
+                  VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, datetime('now'), ?)`)
+      .run(eventId, token, g.name, g.phone, Math.max(1, attending), g.status, attending, g.note, g.category ?? null);
     return token;
+  },
+
+  /** Exam events: which category the guest belongs to (null = not set). */
+  setCategory(guestId: number, category: string | null) {
+    db().prepare("UPDATE guests SET category = ? WHERE id = ?").run(category, guestId);
   },
 
   markViewed(guestId: number) {

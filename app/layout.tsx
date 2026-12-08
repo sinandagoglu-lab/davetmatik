@@ -1,5 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import "./styles/themes.css";
+import "./styles/davetiye.css";
+import "./styles/panel.css";
 
 export const metadata: Metadata = {
   title: { default: "Davetmatik — Dijital davetiye ve LCV", template: "%s · Davetmatik" },

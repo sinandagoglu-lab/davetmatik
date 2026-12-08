@@ -5,6 +5,7 @@ export type EventInput = {
   type: string; name1: string; name2: string | null; date: string | null; time: string | null;
   place: string | null; address: string | null; message: string | null; family: string | null;
   client_name: string | null; client_phone: string | null; open_rsvp: number; rsvp_deadline: string | null;
+  theme: string; external_url: string | null; extra_json: string | null;
 };
 export type EventWithStats = EventRow & { total: number; yes: number; no: number; people: number };
 
@@ -36,19 +37,19 @@ export const events = {
   create(userId: number, slug: string, f: EventInput): number {
     const r = db().prepare(`
       INSERT INTO events (user_id, slug, type, name1, name2, date, time, place, address, message, family,
-                          client_name, client_phone, open_rsvp, rsvp_deadline)
-      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(
+                          client_name, client_phone, open_rsvp, rsvp_deadline, theme, external_url, extra_json)
+      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(
       userId, slug, f.type, f.name1, f.name2, f.date, f.time, f.place, f.address, f.message, f.family,
-      f.client_name, f.client_phone, f.open_rsvp, f.rsvp_deadline);
+      f.client_name, f.client_phone, f.open_rsvp, f.rsvp_deadline, f.theme, f.external_url, f.extra_json);
     return Number(r.lastInsertRowid);
   },
 
   update(id: number, f: EventInput) {
     db().prepare(`
       UPDATE events SET type=?, name1=?, name2=?, date=?, time=?, place=?, address=?, message=?, family=?,
-        client_name=?, client_phone=?, open_rsvp=?, rsvp_deadline=? WHERE id=?`).run(
+        client_name=?, client_phone=?, open_rsvp=?, rsvp_deadline=?, theme=?, external_url=?, extra_json=? WHERE id=?`).run(
       f.type, f.name1, f.name2, f.date, f.time, f.place, f.address, f.message, f.family,
-      f.client_name, f.client_phone, f.open_rsvp, f.rsvp_deadline, id);
+      f.client_name, f.client_phone, f.open_rsvp, f.rsvp_deadline, f.theme, f.external_url, f.extra_json, id);
   },
 
   /** Save editor output: layout JSON, photo flag and the texts edited in the editor. */

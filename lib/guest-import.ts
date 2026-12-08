@@ -1,6 +1,6 @@
 import { normalizePhone } from "./util";
 
-export type ParsedGuest = { name: string; phone: string | null; maxPeople: number };
+export type ParsedGuest = { name: string; phone: string | null; maxPeople: number; category?: string | null };
 
 /**
  * Parse a pasted guest list: one guest per line, "Name, phone, count" separated by

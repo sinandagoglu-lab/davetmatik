@@ -1,0 +1,90 @@
+/* Invitation themes — see lib/themes.ts for the list and the variable contract.
+   `.theme-bg` paints the theme background + pattern ("alt zemin") on any element. */
+
+.theme-bg {
+  background-color: var(--t-bg);
+  background-image: var(--t-pattern);
+  background-attachment: fixed;
+  color: var(--t-ink);
+}
+
+.theme-klasik {
+  --t-bg: #140d1d;
+  --t-pattern: radial-gradient(1200px 600px at 50% -10%, #3b1d52 0%, rgba(20,13,29,0) 60%);
+  --t-surface: #ffffff; --t-surface-2: #f5f0fb; --t-line: #ece6f3;
+  --t-ink: #1f1633; --t-muted: #6b6280;
+  --t-accent: #9333ea; --t-accent-2: #db2777; --t-on-accent: #fff;
+  --t-grad: linear-gradient(135deg, #7c3aed, #c026d3 55%, #db2777);
+  --t-display: "Playfair Display", Georgia, serif;
+}
+
+.theme-zumrut {
+  --t-bg: #0d2b26;
+  --t-pattern:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23d4af37' stroke-opacity='.16' stroke-width='1.2'%3E%3Cpath d='M32 6l7.5 18.5L58 32l-18.5 7.5L32 58l-7.5-18.5L6 32l18.5-7.5z'/%3E%3Cpath d='M32 14l5 13 13 5-13 5-5 13-5-13-13-5 13-5z'/%3E%3Ccircle cx='0' cy='0' r='6'/%3E%3Ccircle cx='64' cy='0' r='6'/%3E%3Ccircle cx='0' cy='64' r='6'/%3E%3Ccircle cx='64' cy='64' r='6'/%3E%3C/g%3E%3C/svg%3E"),
+    radial-gradient(900px 500px at 50% -10%, #1f5a4c 0%, rgba(13,43,38,0) 65%);
+  --t-surface: #fffdf7; --t-surface-2: #eef6f2; --t-line: #dfe9e3;
+  --t-ink: #12302a; --t-muted: #5d736c;
+  --t-accent: #1f7a63; --t-accent-2: #b8902a; --t-on-accent: #fff;
+  --t-grad: linear-gradient(135deg, #145a49, #1f7a63 55%, #b8902a);
+  --t-display: "Playfair Display", Georgia, serif;
+}
+
+.theme-lacivert {
+  --t-bg: #0b1530;
+  --t-pattern:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='%23e0b84f'%3E%3Ccircle cx='14' cy='22' r='1.4' fill-opacity='.55'/%3E%3Ccircle cx='78' cy='12' r='1' fill-opacity='.4'/%3E%3Ccircle cx='100' cy='64' r='1.6' fill-opacity='.5'/%3E%3Ccircle cx='40' cy='90' r='1' fill-opacity='.35'/%3E%3Ccircle cx='60' cy='50' r='.8' fill-opacity='.3'/%3E%3Cpath d='M88 96l2 5 5 2-5 2-2 5-2-5-5-2 5-2z' fill-opacity='.45'/%3E%3C/g%3E%3C/svg%3E"),
+    radial-gradient(1000px 520px at 50% -10%, #243a7a 0%, rgba(11,21,48,0) 62%);
+  --t-surface: #ffffff; --t-surface-2: #eef2fb; --t-line: #e1e7f4;
+  --t-ink: #111a36; --t-muted: #5f6a86;
+  --t-accent: #2f4f9e; --t-accent-2: #c9971f; --t-on-accent: #fff;
+  --t-grad: linear-gradient(135deg, #1d3270, #2f4f9e 55%, #c9971f);
+  --t-display: "Playfair Display", Georgia, serif;
+}
+
+.theme-gul {
+  --t-bg: #fbf1f2;
+  --t-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg fill='%23c2416b' fill-opacity='.08'%3E%3Ccircle cx='20' cy='20' r='5'/%3E%3Ccircle cx='20' cy='11' r='4'/%3E%3Ccircle cx='29' cy='20' r='4'/%3E%3Ccircle cx='20' cy='29' r='4'/%3E%3Ccircle cx='11' cy='20' r='4'/%3E%3Ccircle cx='60' cy='60' r='3'/%3E%3Ccircle cx='60' cy='54' r='2.6'/%3E%3Ccircle cx='66' cy='60' r='2.6'/%3E%3Ccircle cx='60' cy='66' r='2.6'/%3E%3Ccircle cx='54' cy='60' r='2.6'/%3E%3C/g%3E%3C/svg%3E");
+  --t-surface: #ffffff; --t-surface-2: #fcecef; --t-line: #f3dde2;
+  --t-ink: #3a1a24; --t-muted: #85606b;
+  --t-accent: #c2416b; --t-accent-2: #d97706; --t-on-accent: #fff;
+  --t-grad: linear-gradient(135deg, #be185d, #e0607e 60%, #f59e0b);
+  --t-display: "Great Vibes", "Playfair Display", cursive;
+}
+
+.theme-kum {
+  --t-bg: #f7f0e4;
+  --t-pattern: repeating-linear-gradient(135deg, rgba(154,91,46,.05) 0 2px, transparent 2px 18px);
+  --t-surface: #fffcf6; --t-surface-2: #f3e9d9; --t-line: #eadcc6;
+  --t-ink: #3b2a1c; --t-muted: #7d6a58;
+  --t-accent: #9a5b2e; --t-accent-2: #3f7d5c; --t-on-accent: #fff;
+  --t-grad: linear-gradient(135deg, #7c4520, #9a5b2e 55%, #c89b6d);
+  --t-display: "Playfair Display", Georgia, serif;
+}
+
+.theme-beyaz {
+  --t-bg: #f7f7fb;
+  --t-pattern: radial-gradient(rgba(124,58,237,.12) 1px, transparent 1.4px) 0 0 / 22px 22px;
+  --t-surface: #ffffff; --t-surface-2: #f2f0fa; --t-line: #e7e4f0;
+  --t-ink: #18142a; --t-muted: #666079;
+  --t-accent: #7c3aed; --t-accent-2: #0ea5e9; --t-on-accent: #fff;
+  --t-grad: linear-gradient(135deg, #7c3aed, #6366f1 55%, #0ea5e9);
+  --t-display: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+
+/* Theme picker (event form) */
+.theme-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.theme-grid label { position: relative; display: block; border: 2px solid var(--line, #e7e4f0); border-radius: 14px; overflow: hidden; cursor: pointer; background: #fff; transition: border-color .15s, box-shadow .15s; }
+.theme-grid input { position: absolute; opacity: 0; pointer-events: none; }
+.theme-grid .tp-prev { height: 70px; }
+.theme-grid .tp-dots { position: absolute; left: 10px; top: 46px; display: flex; gap: 5px; }
+.theme-grid .tp-dots i { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 1px 3px rgba(0,0,0,.2); }
+.theme-grid .tp-text { padding: 12px 10px 10px; font-size: 13px; }
+.theme-grid .tp-text b { display: block; font-size: 14px; }
+.theme-grid .tp-text span { color: #6b6280; }
+.theme-grid label:has(input:checked) { border-color: #9333ea; box-shadow: 0 0 0 4px rgba(147, 51, 234, .15); }
+.theme-grid label:has(input:focus-visible) { outline: 2px solid #9333ea; outline-offset: 2px; }
+
+/* Event form: show the exam section only when "Sınav / Yarışma" is selected */
+.only-sinav { display: none; }
+form:has(input[name="type"][value="sinav"]:checked) .only-sinav { display: block; }

@@ -75,6 +75,14 @@ export const MIGRATIONS: string[] = [
   `,
   // 2 — per-user state for the in-app guide (dismissed tips, finished tours)
   `ALTER TABLE users ADD COLUMN guide_state TEXT NOT NULL DEFAULT '{}';`,
+  // 3 — themes, external registration link and type-specific data (e.g. exam categories);
+  //     guests can belong to a category
+  `
+    ALTER TABLE events ADD COLUMN theme TEXT NOT NULL DEFAULT 'klasik';
+    ALTER TABLE events ADD COLUMN external_url TEXT;
+    ALTER TABLE events ADD COLUMN extra_json TEXT;
+    ALTER TABLE guests ADD COLUMN category TEXT;
+  `,
 ];
 
 export function migrate(db: DatabaseSync) {
@@ -125,12 +133,20 @@ export type EventRow = {
   message: string | null; family: string | null; client_name: string | null; client_phone: string | null;
   open_rsvp: number; rsvp_deadline: string | null; design_json: string | null;
   has_image: number; has_photo: number; created_at: string;
+  /** Theme id from lib/themes.ts */
+  theme: string;
+  /** Outside registration form (e.g. the exam's official application page) */
+  external_url: string | null;
+  /** Type-specific JSON (for "sinav": SinavExtra from lib/sinav.ts) */
+  extra_json: string | null;
 };
 export type Guest = {
   id: number; event_id: number; token: string; name: string; phone: string | null;
   max_people: number; status: "bekliyor" | "katiliyor" | "katilmiyor"; attending_count: number;
   note: string | null; self_registered: number; viewed_at: string | null; sent_at: string | null;
   responded_at: string | null; created_at: string;
+  /** Category id (for "sinav" events: one of SinavExtra.categories[].id) */
+  category: string | null;
 };
 
 // node:sqlite returns null-prototype objects; normalise to plain objects for React.

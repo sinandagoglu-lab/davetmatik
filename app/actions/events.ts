@@ -5,7 +5,29 @@ import { requireUser } from "@/lib/auth";
 import { ownedEvent } from "@/lib/server";
 import { events, type EventInput } from "@/lib/repo/events";
 import { storage } from "@/lib/storage";
-import { EVENT_TYPES, normalizePhone, randomToken, slugify } from "@/lib/util";
+import { EVENT_TYPES, EXTERNAL_REG_TYPES, normalizePhone, randomToken, slugify } from "@/lib/util";
+import { themeOf } from "@/lib/themes";
+import { textToCategories, textToList, textToMilestones, type SinavExtra } from "@/lib/sinav";
+
+function safeUrl(v: string | null) {
+  if (!v) return null;
+  try { const u = new URL(v.includes("://") ? v : "https://" + v); return /^https?:$/.test(u.protocol) ? u.toString() : null; }
+  catch { return null; }
+}
+
+function sinavExtra(fd: FormData): string {
+  const t = (k: string) => String(fd.get(k) ?? "");
+  const x: SinavExtra = {
+    organizer: t("sx_organizer").trim().slice(0, 120) || undefined,
+    prizes: t("sx_prizes").trim().slice(0, 300) || undefined,
+    rulesUrl: safeUrl(t("sx_rules").trim()) ?? undefined,
+    categories: textToCategories(t("sx_categories")),
+    milestones: textToMilestones(t("sx_milestones")),
+    checklist: textToList(t("sx_checklist")),
+    examDay: textToList(t("sx_examday")),
+  };
+  return JSON.stringify(x);
+}
 
 function eventFields(fd: FormData): EventInput {
   const s = (k: string, max = 500) => String(fd.get(k) ?? "").trim().slice(0, max) || null;
@@ -21,6 +43,9 @@ function eventFields(fd: FormData): EventInput {
     client_phone: normalizePhone(s("client_phone", 30)),
     open_rsvp: fd.get("open_rsvp") ? 1 : 0,
     rsvp_deadline: s("rsvp_deadline", 10),
+    theme: themeOf(s("theme", 20)).id,
+    external_url: EXTERNAL_REG_TYPES.has(type) ? safeUrl(s("external_url", 500)) : null,
+    extra_json: type === "sinav" ? sinavExtra(fd) : null,
   };
 }
 

@@ -10,7 +10,18 @@ export const EVENT_TYPES: Record<string, { label: string; title: string; two: bo
   dogum:  { label: "Doğum günü", title: "Doğum Günü Partisine Davetlisiniz", two: false, msg: "Pasta, oyunlar ve sürprizler seni bekliyor!" },
   mevlit: { label: "Mevlit", title: "Mevlidimize Davetlisiniz", two: false, msg: "Okutacağımız mevlide teşriflerinizi rica ederiz." },
   kurum:  { label: "Kurumsal", title: "Etkinliğimize Davetlisiniz", two: false, msg: "Etkinliğimizde sizi de aramızda görmekten onur duyarız." },
+  sinav:  { label: "Sınav / Yarışma", title: "Yarışmaya Davetlisiniz", two: false, msg: "Bu güzel yarışmaya sizi de bekliyoruz. Başvurunuzu son tarihten önce yapmayı unutmayın." },
 };
+
+/** Event types whose registration happens on an outside site (events.external_url). */
+export const EXTERNAL_REG_TYPES = new Set(["sinav"]);
+
+/** Human labels for guest statuses; exam events track applications instead of attendance. */
+export function statusLabels(type: string): Record<"bekliyor" | "katiliyor" | "katilmiyor", string> {
+  return type === "sinav"
+    ? { bekliyor: "Henüz başvurmadı", katiliyor: "Başvurdu", katilmiyor: "Katılmayacak" }
+    : { bekliyor: "Cevap bekleniyor", katiliyor: "Katılıyor", katilmiyor: "Katılmıyor" };
+}
 
 export function eventTitle(e: Pick<EventRow, "type">) {
   return EVENT_TYPES[e.type]?.title ?? "Davetlisiniz";
