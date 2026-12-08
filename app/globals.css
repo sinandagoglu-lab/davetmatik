@@ -390,3 +390,12 @@ table.list tbody tr:hover td { background: #fcfbfe; }
 .manual .faq details { border-bottom: 1px solid var(--line); padding: 12px 0; }
 .manual .faq summary { cursor: pointer; font-weight: 700; }
 .manual .faq p { margin: 8px 0 0; color: var(--ink-2); }
+
+/* Top bar on phones: keep it within the viewport */
+@media (max-width: 640px) {
+  .topbar .container { gap: 10px; }
+  .topbar nav { gap: 2px; min-width: 0; }
+  .topbar .navlink { display: none; }
+  .user-pill { max-width: 120px; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+}
+@media (max-width: 380px) { .user-pill { max-width: 44px; padding-right: 4px; } }

@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import type { EventRow } from "./db";
+import { milestone, parseSinav } from "./sinav";
 
 export const EVENT_TYPES: Record<string, { label: string; title: string; two: boolean; msg: string }> = {
   dugun:  { label: "Düğün", title: "Düğünümüze Davetlisiniz", two: true, msg: "Hayatımızın en mutlu gününde sizleri de aramızda görmekten mutluluk duyarız." },
@@ -80,6 +81,20 @@ export function mapsUrl(e: Pick<EventRow, "place" | "address">) {
 
 export function inviteMessage(e: EventRow, guestName: string, link: string) {
   const when = [formatDate(e.date, false), e.time ? `saat ${e.time}` : ""].filter(Boolean).join(" ");
+  const tidy = (l: string, i: number, a: string[]) => l !== "" || a[i - 1] !== "";
+  if (e.type === "sinav") {
+    const x = parseSinav(e.extra_json);
+    const son = milestone(x, "basvuru-son");
+    return [
+      `Sayın ${guestName},`, "",
+      eventNames(e),
+      `${x.organizer ? `${x.organizer} tarafından düzenlenen bu yarışmaya` : "Bu yarışmaya"} davetlisiniz. 🏆`,
+      when ? `Sınav: ${when}` : "",
+      son ? `Son başvuru: ${formatDate(son.date, false)}` : "", "",
+      `Davetiye ve başvuru bilgileri:`,
+      link,
+    ].filter(tidy).join("\n");
+  }
   return [
     `Sayın ${guestName},`, "",
     `${eventNames(e)}`,
@@ -87,5 +102,5 @@ export function inviteMessage(e: EventRow, guestName: string, link: string) {
     when, e.place ?? "", "",
     `Davetiyeniz ve katılım bildirimi (LCV) için:`,
     link,
-  ].filter((l, i, a) => l !== "" || a[i - 1] !== "").join("\n");
+  ].filter(tidy).join("\n");
 }

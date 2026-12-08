@@ -19,6 +19,7 @@ export const TOURS = {
     { target: '[data-tour="submit"]', title: "Sırada tasarım var", body: "Kaydettiğinde davetiye düzenleyicisi açılır. Fotoğrafını ekleyip yazıları istediğin yere kaydırabilirsin." },
   ],
   "tur:etkinlik": [
+    { target: '[data-tour="tabs"]', title: "Sekmeler", body: "Davetliler, Hatırlatmalar ve İstatistik ayrı sekmelerde. Hatırlatmalar sekmesi hangi gün kime hangi mesajı göndereceğini hazır metinle gösterir." },
     { target: '[data-tour="steps"]', title: "Yol haritan", body: "Bu kartlar sana sıradaki işi gösterir. Biten adım yeşil tik alır; karta tıklayınca o işi yapacağın yere gidersin." },
     { target: '[data-tour="stats"]', title: "Canlı katılım durumu", body: "Misafirler cevap verdikçe bu sayılar anında güncellenir: gelen kişi sayısı, gelmeyenler ve cevap bekleyenler." },
     { target: '[data-tour="add"]', title: "Davetlilerini ekle", body: "Tek tek ekleyebilir ya da Excel'deki listeni kopyalayıp \"Toplu ekle\" alanına yapıştırabilirsin. Sıra: Ad, telefon, kişi sayısı." },

@@ -19,22 +19,40 @@ export function ConfirmSubmit({ message, children, className = "btn btn-sm btn-d
   );
 }
 
-export function StatusSelect({ status, count, max }: { status: string; count: number; max: number }) {
+const DEFAULT_LABELS = { bekliyor: "Cevap bekleniyor", katiliyor: "Katılıyor", katilmiyor: "Katılmıyor" };
+
+/** Organiser changes a guest's answer; submits its form on change. `labels` come from statusLabels(e.type). */
+export function StatusSelect({ status, count, max, labels = DEFAULT_LABELS, showCount = true }: {
+  status: string; count: number; max: number; labels?: Record<"bekliyor" | "katiliyor" | "katilmiyor", string>; showCount?: boolean;
+}) {
   return (
     <span style={{ display: "inline-flex", gap: 4 }}>
-      <select name="status" defaultValue={status} className="mini-select"
+      <select name="status" defaultValue={status} className="mini-select" aria-label="Durumu değiştir"
         onChange={(e) => e.currentTarget.form?.requestSubmit()}>
-        <option value="bekliyor">Bekliyor</option>
-        <option value="katiliyor">Katılıyor</option>
-        <option value="katilmiyor">Katılmıyor</option>
+        <option value="bekliyor">{labels.bekliyor}</option>
+        <option value="katiliyor">{labels.katiliyor}</option>
+        <option value="katilmiyor">{labels.katilmiyor}</option>
       </select>
-      {status === "katiliyor" && (
+      {showCount && status === "katiliyor" && (
         <select name="count" defaultValue={String(count || 1)} className="mini-select"
-          onChange={(e) => e.currentTarget.form?.requestSubmit()} title="Kişi sayısı">
+          onChange={(e) => e.currentTarget.form?.requestSubmit()} title="Kişi sayısı" aria-label="Kişi sayısı">
           {Array.from({ length: Math.max(max, count, 1) }, (_, i) => i + 1).map((n) => <option key={n} value={n}>{n} kişi</option>)}
         </select>
       )}
     </span>
+  );
+}
+
+/** A <select> that submits its form as soon as the value changes (e.g. guest category). */
+export function AutoSelect({ name, value, options, label, placeholder }: {
+  name: string; value: string; options: { value: string; label: string }[]; label: string; placeholder?: string;
+}) {
+  return (
+    <select name={name} defaultValue={value} className="mini-select" aria-label={label} title={label}
+      onChange={(e) => e.currentTarget.form?.requestSubmit()}>
+      {placeholder !== undefined && <option value="">{placeholder}</option>}
+      {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+    </select>
   );
 }
 

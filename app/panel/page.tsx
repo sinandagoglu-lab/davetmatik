@@ -7,7 +7,7 @@ import { users } from "@/lib/repo/users";
 import { TIPS, TOURS } from "@/lib/guide";
 import { requireUser } from "@/lib/auth";
 import { events, type EventWithStats as Row } from "@/lib/repo/events";
-import { EVENT_TYPES, daysUntil, eventNames, formatDate } from "@/lib/util";
+import { EVENT_TYPES, daysUntil, eventNames, formatDate, statusLabels } from "@/lib/util";
 
 export const metadata = { title: "Etkinliklerim" };
 
@@ -26,6 +26,10 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
   const shown = f === "gecmis" ? list.filter((e) => !upcoming(e)) : f === "tumu" ? list : list.filter(upcoming);
   const firstName = user.name.split(" ")[0];
   const guide = users.guide(user);
+  // Exam events count applications, not attending people.
+  const exams = all.filter((e) => e.type === "sinav");
+  const comingPeople = all.filter((e) => e.type !== "sinav").reduce((a, e) => a + e.people, 0);
+  const applications = exams.reduce((a, e) => a + e.yes, 0);
 
   return (
     <>
@@ -43,7 +47,7 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
           <div className="grid grid-4" style={{ marginBottom: 22 }} data-tour="stats">
             <div className="stat"><span className="icon-tile"><CalendarClock size={20} /></span><div><div className="n">{all.filter(upcoming).length}</div><div className="l">Yaklaşan etkinlik</div></div></div>
             <div className="stat"><span className="icon-tile blue"><Users size={20} /></span><div><div className="n">{all.reduce((a, e) => a + e.total, 0)}</div><div className="l">Toplam davetli</div></div></div>
-            <div className="stat"><span className="icon-tile green"><UserCheck size={20} /></span><div><div className="n">{all.reduce((a, e) => a + e.people, 0)}</div><div className="l">Katılacak kişi</div></div></div>
+            <div className="stat"><span className="icon-tile green"><UserCheck size={20} /></span><div><div className="n">{exams.length && exams.length === all.length ? applications : comingPeople}</div><div className="l">{exams.length && exams.length === all.length ? "Başvuru" : `Katılacak kişi${exams.length ? ` · ${applications} başvuru` : ""}`}</div></div></div>
             <div className="stat"><span className="icon-tile amber"><Sparkles size={20} /></span><div><div className="n">{all.reduce((a, e) => a + (e.total - e.yes - e.no), 0)}</div><div className="l">Cevap bekleniyor</div></div></div>
           </div>
         )}
@@ -80,13 +84,15 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
             {shown.map((e) => {
               const d = daysUntil(e.date);
               const wait = e.total - e.yes - e.no;
-              const pct = e.total ? Math.round(((e.yes + e.no) / e.total) * 100) : 0;
+              const sinav = e.type === "sinav";
+              const lb = statusLabels(e.type);
+              const pct = e.total ? Math.round(((sinav ? e.yes : e.yes + e.no) / e.total) * 100) : 0;
               return (
                 <Link key={e.id} href={`/panel/${e.id}`} className="card event-card">
                   <div className="event-cover">
                     {e.has_image ? <img src={`/gorsel/${e.slug}`} alt="" /> : <div className="placeholder"><EventIcon type={e.type} size={40} strokeWidth={1.5} /></div>}
                     <span className="badge plain tag"><EventIcon type={e.type} size={13} /> {EVENT_TYPES[e.type]?.label}</span>
-                    {d !== null && <span className="badge plain when">{d < 0 ? "Geçti" : d === 0 ? "Bugün!" : `${d} gün kaldı`}</span>}
+                    {d !== null && <span className="badge plain when">{d < 0 ? "Geçti" : d === 0 ? "Bugün!" : `${e.type === "sinav" ? "Sınava " : ""}${d} gün kaldı`}</span>}
                   </div>
                   <div className="event-body">
                     <h3 className="serif">{eventNames(e)}</h3>
@@ -101,9 +107,9 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
                         <i style={{ width: `${e.total ? (e.no / e.total) * 100 : 0}%`, background: "var(--red)" }} />
                       </div>
                       <div className="legend" style={{ marginTop: 8 }}>
-                        <span><i style={{ background: "var(--green)" }} /> {e.people} kişi geliyor</span>
-                        {wait > 0 && <span><i style={{ background: "var(--amber)" }} /> {wait} bekliyor</span>}
-                        <span style={{ marginLeft: "auto" }}>%{pct} cevap</span>
+                        <span><i style={{ background: "var(--green)" }} /> {sinav ? `${e.yes} ${lb.katiliyor.toLocaleLowerCase("tr-TR")}` : `${e.people} kişi geliyor`}</span>
+                        {wait > 0 && <span><i style={{ background: "var(--amber)" }} /> {wait} {sinav ? lb.bekliyor.toLocaleLowerCase("tr-TR") : "bekliyor"}</span>}
+                        <span style={{ marginLeft: "auto" }}>%{pct} {sinav ? "başvuru" : "cevap"}</span>
                       </div>
                     </div>
                     {!e.has_image && <span className="badge b-brand" style={{ alignSelf: "flex-start" }}>Tasarım bekliyor</span>}
