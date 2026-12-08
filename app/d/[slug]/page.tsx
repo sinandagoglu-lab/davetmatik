@@ -8,10 +8,13 @@ import { baseUrl } from "@/lib/server";
 import { daysUntil, eventNames, eventTitle, formatDate, mapsUrl } from "@/lib/util";
 import { openRespond, respond } from "@/app/actions/rsvp";
 import { StickyRsvp } from "@/components/ClientBits";
+import { themeClass, themeOf } from "@/lib/themes";
+import SinavInvitation from "@/components/davetiye/SinavInvitation";
+import { dateTime, sinavView } from "@/components/davetiye/sinav-view";
 
 type Props = {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ k?: string; tesekkur?: string; kapali?: string; hata?: string; degistir?: string; onizleme?: string }>;
+  searchParams: Promise<{ k?: string; tesekkur?: string; kapali?: string; hata?: string; degistir?: string; onizleme?: string; kategori?: string }>;
 };
 
 function loadEvent(slug: string) {
@@ -26,7 +29,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const e = loadEvent(slug);
   const base = await baseUrl();
   const title = `${eventNames(e)} · ${eventTitle(e)}`;
-  const description = [formatDate(e.date), e.time, e.place].filter(Boolean).join(" · ") || e.message || "";
+  let description = [formatDate(e.date), e.time, e.place].filter(Boolean).join(" · ") || e.message || "";
+  if (e.type === "sinav") {
+    const v = sinavView(e);
+    description = [v.deadline && `Son başvuru: ${dateTime({ date: v.deadline.date })}`, v.exam && `Sınav: ${dateTime(v.exam)}`]
+      .filter(Boolean).join(" · ") || description;
+  }
   return {
     title,
     description,
@@ -53,9 +61,18 @@ export default async function Invitation({ params, searchParams }: Props) {
   const canRsvp = !!guest || !!e.open_rsvp;
   const answered = guest && guest.status !== "bekliyor";
   const showForm = canRsvp && !closed && (!answered || sp.degistir);
+  const rootClass = `inv-body theme-bg ${themeClass(e.theme)}${themeOf(e.theme).dark ? " inv-dark" : " inv-light"}`;
+
+  if (e.type === "sinav") {
+    return (
+      <div className={`${rootClass} inv-sx`}>
+        <SinavInvitation e={e} guest={guest} sp={sp} closed={closed} />
+      </div>
+    );
+  }
 
   return (
-    <div className="inv-body">
+    <div className={rootClass}>
       <main className="inv">
         <div className="inv-hero">
         {e.has_image ? (

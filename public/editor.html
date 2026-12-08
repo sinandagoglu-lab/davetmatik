@@ -89,6 +89,7 @@ body.free .free-only{display:block}
   <label>Davet mesajı</label>
   <textarea id="msg">Hayatımızın en mutlu gününde sizleri de aramızda görmekten mutluluk duyarız.</textarea>
   <label>Davet eden aile</label><input type="text" id="family" value="Yılmaz ve Demir Aileleri">
+  <p class="small" id="examNote" style="display:none"></p>
 
   <h3>3 · Fotoğraf</h3>
   <input type="file" id="photo" accept="image/*" hidden>
@@ -138,7 +139,13 @@ const EVENTS = {
   soz:    {label:'Söz', title:'Söz Merasimimize Davetlisiniz', two:true, msg:'Bu güzel günümüzde sizleri de aramızda görmek isteriz.'},
   mevlit: {label:'Mevlit', title:'Mevlidimize Davetlisiniz', two:false, msg:'Okutacağımız mevlide teşriflerinizi rica ederiz.'},
   kurum:  {label:'Kurumsal', title:'Etkinliğimize Davetlisiniz', two:false, msg:'Etkinliğimizde sizi de aramızda görmekten onur duyarız.'},
+  sinav:  {label:'Sınav / Yarışma', title:'Yarışmaya Davetlisiniz', two:false, exam:true, msg:'Bu güzel yarışmaya sizi de bekliyoruz. Başvurunuzu son tarihten önce yapmayı unutmayın.'},
 };
+// Exam events are created with their categories/dates in the event form; the editor never switches a
+// normal event to "sinav" or back (that would lose the exam data), so only the matching group is offered.
+function eventChoices(){ return Object.fromEntries(Object.entries(EVENTS).filter(([k,v])=>!!v.exam===!!EVENTS[state.event].exam)); }
+// Extra exam data from the event (read-only here): {deadline:'YYYY-MM-DD', organizer, prizes}
+let EXTRA={};
 const FORMATS = {
   story:{label:'Instagram / WhatsApp Durum', w:1080,h:1920},
   post: {label:'Instagram Gönderi', w:1080,h:1350},
@@ -153,6 +160,7 @@ const TEMPLATES = {
   gece:   {label:'Gece Mavisi', bg:['#0f1c3a','#26365f'], ink:'#f1f4ff', sub:'#c9d3f2', script:'Great Vibes', serif:'Cinzel', frame:'stars'},
   zumrut: {label:'Zümrüt', bg:['#0f3b33','#1e5a4c'], ink:'#e9d7a6', sub:'#d8e6df', script:'Great Vibes', serif:'Cinzel', frame:'double'},
   cocuk:  {label:'Renkli', bg:['#ffe39a','#8fd3fe'], ink:'#2a3d7a', sub:'#2a3d7a', script:'Dancing Script', serif:'Montserrat', frame:'dots', dark:true},
+  yarisma:{label:'Yarışma', bg:['#0b2622','#1d5a4b'], ink:'#f1d98a', sub:'#e3eee9', script:'Cinzel', serif:'Montserrat', frame:'geo', pill:'#e0b84f', pillInk:'#0b2622'},
 };
 
 const state = {
@@ -178,10 +186,12 @@ function textFor(el){
     case 'title': return ev.title;
     case 'names': return ev.two ? `${f.name1}  &  ${f.name2}` : f.name1;
     case 'msg': return f.msg;
-    case 'date': return fmtDate(f.date);
+    case 'date': return ev.exam && f.date ? 'Sınav: ' + fmtDate(f.date) : fmtDate(f.date);
     case 'time': return f.time ? 'Saat ' + f.time : '';
     case 'place': return f.place;
-    case 'family': return f.family;
+    case 'family': return f.family || (ev.exam ? EXTRA.organizer || '' : '');
+    case 'deadline': return EXTRA.deadline ? 'Son başvuru: ' + new Date(EXTRA.deadline+'T12:00:00').toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'}) : '';
+    case 'prize': return EXTRA.prizes || '';
     default: return el.text || '';
   }
 }
@@ -191,6 +201,7 @@ function defaultLayout(){
   const t = TEMPLATES[state.tpl];
   const land = FORMATS[state.format].w > FORMATS[state.format].h;
   const k = land ? .9 : 1;
+  if (EVENTS[state.event].exam) { examLayout(t, land, k); state.sel=null; renderSel(); return; }
   state.els = [
     {bind:'title',  x:.5, y:land?.2:.22, size:.042*k, font:t.serif, color:t.sub, upper:true, spacing:.18},
     {bind:'names',  x:.5, y:land?.36:.34, size:.11*k, font:t.script, color:t.ink},
@@ -202,6 +213,21 @@ function defaultLayout(){
   ];
   state.sel = null;
   renderSel();
+}
+
+// Exam / competition: name, prize hook, a "Son başvuru" badge and the exam date.
+function examLayout(t, land, k){
+  const pill = t.pill || t.ink, pillInk = t.pillInk || t.bg[0];
+  state.els = [
+    {bind:'title',    x:.5, y:land?.17:.17, size:.04*k,  font:t.serif, color:t.sub, upper:true, spacing:.18},
+    {bind:'names',    x:.5, y:land?.33:.29, size:(land?.075:.085)*k, font:t.script, color:t.ink, bold:true, wrap:land?.7:.8},
+    {bind:'prize',    x:.5, y:land?.5:.44, size:.036*k, font:t.serif, color:t.sub, wrap:land?.62:.76, italic:true},
+    {bind:'deadline', x:.5, y:land?.63:.56, size:.046*k, font:t.serif, color:pillInk, bold:true, pill},
+    {bind:'date',     x:.5, y:land?.74:.66, size:.046*k, font:t.serif, color:t.ink, bold:true},
+    {bind:'time',     x:.5, y:land?.8:.71,  size:.04*k,  font:t.serif, color:t.sub},
+    {bind:'place',    x:.5, y:land?.85:.77, size:.036*k, font:t.serif, color:t.sub, wrap:.8},
+    {bind:'family',   x:.5, y:land?.91:.86, size:.036*k, font:t.serif, color:t.sub, italic:true},
+  ];
 }
 
 function setSize(){
@@ -234,6 +260,16 @@ function drawFrame(t){
     for(const [cx,cy] of [[m*1.5,m*1.5],[W-m*1.5,m*1.5],[m*1.5,H-m*1.5],[W-m*1.5,H-m*1.5]]){
       ctx.beginPath(); ctx.moveTo(cx,cy-r*.5); ctx.lineTo(cx+r*.5,cy); ctx.lineTo(cx,cy+r*.5); ctx.lineTo(cx-r*.5,cy); ctx.closePath(); ctx.fill();
     }
+  } else if(t.frame==='geo'){
+    // gold double frame + eight-pointed stars in the corners and at the top
+    ctx.strokeStyle=t.pill||t.ink; ctx.lineWidth=Math.max(2,W*.003); ctx.strokeRect(m,m,W-2*m,H-2*m);
+    ctx.lineWidth=Math.max(1,W*.0015); ctx.strokeRect(m*1.45,m*1.45,W-2.9*m,H-2.9*m);
+    const star=(cx,cy,r,fill)=>{ctx.beginPath();for(let i=0;i<16;i++){const a=i*Math.PI/8,rr=i%2?r*.55:r;ctx.lineTo(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr);}ctx.closePath();if(fill){ctx.fillStyle=t.pill||t.ink;ctx.fill();}else ctx.stroke();};
+    const r=m*1.1;
+    for(const [cx,cy] of [[m*1.45,m*1.45],[W-m*1.45,m*1.45],[m*1.45,H-m*1.45],[W-m*1.45,H-m*1.45]]) star(cx,cy,r,true);
+    ctx.globalAlpha=.5; ctx.lineWidth=Math.max(1,W*.002); star(W/2,H*.085,Math.min(W,H)*.05,false); star(W/2,H*.085,Math.min(W,H)*.03,false);
+    ctx.globalAlpha=.08; const g=Math.min(W,H)*.16;
+    for(let y=g;y<H;y+=g*1.5) for(let x=(Math.round(y/g)%2)*g*.75;x<W+g;x+=g*1.5) star(x,y,g*.35,false);
   } else if(t.frame==='thin'){
     ctx.lineWidth=Math.max(1,W*.0015); ctx.strokeRect(m,m,W-2*m,H-2*m);
   } else if(t.frame==='flowers'){
@@ -286,8 +322,14 @@ function draw(){
     let lines=[el.upper?txt.toLocaleUpperCase('tr-TR'):txt];
     if(el.wrap) lines=wrapLines(lines[0],el.wrap*W);
     const lh=px*1.3, cx=el.x*W, cy=el.y*H, top=cy-(lines.length-1)*lh/2;
+    if(el.pill){ // rounded badge behind the text (e.g. "Son başvuru")
+      const pw=Math.max(...lines.map(l=>ctx.measureText(l).width))+px*1.4, ph=lines.length*lh+px*.5;
+      ctx.save(); ctx.fillStyle=el.pill; ctx.beginPath();
+      if(ctx.roundRect) ctx.roundRect(cx-pw/2,cy-ph/2,pw,ph,ph/2); else ctx.rect(cx-pw/2,cy-ph/2,pw,ph);
+      ctx.fill(); ctx.restore();
+    }
     ctx.save();
-    if(state.img){ctx.shadowColor=t.dark?'rgba(255,255,255,.6)':'rgba(0,0,0,.55)';ctx.shadowBlur=px*.25;}
+    if(state.img && !el.pill){ctx.shadowColor=t.dark?'rgba(255,255,255,.6)':'rgba(0,0,0,.55)';ctx.shadowBlur=px*.25;}
     if(el.shadow){ctx.shadowColor='rgba(0,0,0,.7)';ctx.shadowBlur=px*.3;}
     lines.forEach((l,i)=>ctx.fillText(l,cx,top+i*lh));
     ctx.restore();
@@ -327,7 +369,7 @@ cv.addEventListener('pointerup',()=>drag=null);
 
 // ---------- Selected element panel ----------
 const FONTS=['Great Vibes','Dancing Script','Playfair Display','Cinzel','Montserrat'];
-const BIND_LABEL={title:'Başlık',names:'İsimler',msg:'Davet mesajı',date:'Tarih',time:'Saat',place:'Mekân',family:'Davet eden',custom:'Serbest yazı'};
+const BIND_LABEL={title:'Başlık',names:'İsimler',msg:'Davet mesajı',date:'Tarih',time:'Saat',place:'Mekân',family:'Davet eden',deadline:'Son başvuru',prize:'Ödüller',custom:'Serbest yazı'};
 function renderSel(){
   const b=$('selBody'), el=state.sel;
   if(!el){ b.className='empty'; b.innerHTML='Düzenlemek için tuvaldeki bir yazıya dokunun. Sürükleyerek taşıyabilirsiniz.<button class="btn" id="addTxt">+ Yeni yazı ekle</button>'; $('addTxt').onclick=addText; return; }
@@ -378,9 +420,18 @@ function tpls(){
   }
 }
 let lastEvent='dugun';
-function eventUI(){ const two=EVENTS[state.event].two; $('name2').parentElement.style.display=two?'':'none'; $('name1').previousElementSibling.textContent=two?'Gelin / 1. isim':'İsim'; }
+function eventUI(){
+  const ev=EVENTS[state.event], two=ev.two;
+  $('name2').parentElement.style.display=two?'':'none';
+  $('name1').previousElementSibling.textContent=ev.exam?'Yarışma adı':two?'Gelin / 1. isim':'İsim';
+  $('date').previousElementSibling.textContent=ev.exam?'Sınav tarihi':'Tarih';
+  $('place').previousElementSibling.textContent=ev.exam?'Sınav yeri (isteğe bağlı)':'Mekân';
+  $('family').previousElementSibling.textContent=ev.exam?'Düzenleyen':'Davet eden aile';
+  $('examNote').style.display=ev.exam?'':'none';
+  $('examNote').textContent=ev.exam?(EXTRA.deadline?`Son başvuru (${fmtDate(EXTRA.deadline)}), ödüller ve kategoriler etkinlik bilgilerinden gelir; değiştirmek için panelde "Düzenle"yi kullanın.`:'Son başvuru tarihi ve ödüller etkinlik bilgilerinden gelir.'):'';
+}
 function onEvent(){ if($('msg').value===EVENTS[lastEvent].msg) $('msg').value=EVENTS[state.event].msg; lastEvent=state.event; eventUI(); dirty(); draw(); }
-chips('events',EVENTS,'event',onEvent);
+chips('events',eventChoices(),'event',onEvent);
 chips('formats',FORMATS,'format',()=>{setSize();defaultLayout();draw();});
 tpls();
 ['name1','name2','date','time','place','msg','family'].forEach(id=>$(id).addEventListener('input',draw));
@@ -456,6 +507,8 @@ async function boot(){
     set('name1',d.name1); $('name2').value=d.name2||''; $('date').value=d.date||''; $('time').value=d.time||'';
     $('place').value=d.place||''; $('family').value=d.family||'';
     if(EVENTS[d.type]){ state.event=d.type; lastEvent=d.type; }
+    EXTRA={deadline:d.deadline||'',organizer:d.organizer||'',prizes:d.prizes||''};
+    if(EVENTS[state.event].exam && !d.design) state.tpl='yarisma';
     $('msg').value=d.message||EVENTS[state.event].msg;
     const g=d.design;
     if(g){
@@ -463,7 +516,7 @@ async function boot(){
       setSize(); if(Array.isArray(g.els)&&g.els.length) state.els=g.els; else defaultLayout();
       $('zoom').value=state.zoom; $('dim').value=state.dim; $('blur').value=state.blur;
     } else defaultLayout();
-    chips('events',EVENTS,'event',onEvent); chips('formats',FORMATS,'format',()=>{setSize();defaultLayout();draw();}); tpls(); eventUI();
+    chips('events',eventChoices(),'event',onEvent); chips('formats',FORMATS,'format',()=>{setSize();defaultLayout();draw();}); tpls(); eventUI();
     if(d.photo){ const im=new Image(); im.onload=()=>{ state.img=im; $('photoDel').style.display=''; draw(); }; im.src=d.photo; }
     if(!g){ $('saveState').textContent='İlk tasarımınızı yapın ve kaydedin'; }
     if(!d.tourDone) setTimeout(tour,700);
