@@ -7,7 +7,7 @@ import { events, type EventInput } from "@/lib/repo/events";
 import { storage } from "@/lib/storage";
 import { EVENT_TYPES, EXTERNAL_REG_TYPES, normalizePhone, randomToken, slugify } from "@/lib/util";
 import { themeOf } from "@/lib/themes";
-import { textToCategories, textToList, textToMilestones, type SinavExtra } from "@/lib/sinav";
+import { rowsToCategories, rowsToMilestones, textToList, type SinavExtra } from "@/lib/sinav";
 
 function safeUrl(v: string | null) {
   if (!v) return null;
@@ -21,8 +21,8 @@ function sinavExtra(fd: FormData): string {
     organizer: t("sx_organizer").trim().slice(0, 120) || undefined,
     prizes: t("sx_prizes").trim().slice(0, 300) || undefined,
     rulesUrl: safeUrl(t("sx_rules").trim()) ?? undefined,
-    categories: textToCategories(t("sx_categories")),
-    milestones: textToMilestones(t("sx_milestones")),
+    categories: rowsToCategories(t),
+    milestones: rowsToMilestones(t),
     checklist: textToList(t("sx_checklist")),
     examDay: textToList(t("sx_examday")),
   };

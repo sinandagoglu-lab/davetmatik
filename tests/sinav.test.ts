@@ -1,0 +1,63 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import {
+  SIYER_2027, categoriesToText, milestone, milestonesToText, parseSinav, textToCategories, textToMilestones,
+} from "../lib/sinav";
+import { THEMES, themeOf } from "../lib/themes";
+import { statusLabels } from "../lib/util";
+
+test("sınav: kategori metni gidiş-dönüş bilgiyi korur", () => {
+  const back = textToCategories(categoriesToText(SIYER_2027.extra.categories));
+  assert.equal(back.length, 4);
+  assert.deepEqual(back.map((c) => c.id), ["k1", "k2", "k3", "k4"]);
+  assert.equal(back[2].book, SIYER_2027.extra.categories[2].book);
+  assert.equal(back[3].prize, "6 umre + 150 ödül");
+});
+
+test("sınav: tarih satırları ayrıştırılır, türleri tahmin edilir, hatalı satır atlanır", () => {
+  const m = textToMilestones("2027-02-14 11:00 | Sınav günü\nbozuk satır\n2027-01-22 | Son başvuru günü\n2027-02-10 | Sınav yerleri bildiriliyor\n2027-03-07 | Kesin sonuçlar");
+  assert.equal(m.length, 4);
+  assert.equal(m[0].kind, "basvuru-son", "tarihe göre sıralanır");
+  assert.equal(m[1].kind, "yer-ilan");
+  assert.equal(m[2].kind, "sinav");
+  assert.equal(m[2].time, "11:00");
+  assert.equal(m[3].kind, "sonuc");
+  const x = { ...SIYER_2027.extra, milestones: textToMilestones(milestonesToText(SIYER_2027.extra.milestones)) };
+  assert.equal(milestone(x, "basvuru-son")?.date, "2027-01-22");
+  assert.equal(milestone(x, "sinav")?.date, "2027-02-14");
+});
+
+test("sınav: bozuk veya boş JSON güvenle boş yapıya döner", () => {
+  assert.deepEqual(parseSinav(null).categories, []);
+  assert.deepEqual(parseSinav("{bozuk").milestones, []);
+  assert.equal(parseSinav(JSON.stringify(SIYER_2027.extra)).categories.length, 4);
+});
+
+test("tema ve durum etiketleri", () => {
+  assert.equal(themeOf("yok").id, THEMES[0].id, "bilinmeyen tema varsayılana döner");
+  assert.equal(themeOf("zumrut").label, "Zümrüt");
+  assert.equal(statusLabels("sinav").katiliyor, "Başvurdu");
+  assert.equal(statusLabels("dugun").katiliyor, "Katılıyor");
+});
+
+import { rowsToCategories, rowsToMilestones } from "../lib/sinav";
+
+test("sınav formu: kategori satırları okunur, boş başlıklı satır atlanır, id'ler yeniden sıralanır", () => {
+  const f: Record<string, string> = { cat_0_title: "1. Kategori", cat_0_who: "Çocuklar", cat_1_title: " ", cat_2_title: "Yetişkin", cat_2_prize: "6 umre" };
+  const c = rowsToCategories((k) => f[k] ?? "");
+  assert.deepEqual(c.map((x) => [x.id, x.title]), [["k1", "1. Kategori"], ["k2", "Yetişkin"]]);
+  assert.equal(c[1].prize, "6 umre");
+  assert.equal(c[0].book, undefined);
+});
+
+test("sınav formu: tarih satırları; seçilen tür kullanılır, geçersiz tarih atlanır, boş açıklama türden gelir", () => {
+  const f: Record<string, string> = {
+    ms_0_date: "2027-02-14", ms_0_time: "11:00", ms_0_kind: "sinav", ms_0_label: "",
+    ms_1_date: "bozuk", ms_1_label: "X",
+    ms_2_date: "2027-01-22", ms_2_kind: "basvuru-son", ms_2_label: "Son gün", ms_2_time: "abc",
+  };
+  const m = rowsToMilestones((k) => f[k] ?? "");
+  assert.equal(m.length, 2);
+  assert.deepEqual([m[0].kind, m[0].label, m[0].time], ["basvuru-son", "Son gün", undefined]);
+  assert.deepEqual([m[1].kind, m[1].label, m[1].time], ["sinav", "Sınav günü", "11:00"]);
+});

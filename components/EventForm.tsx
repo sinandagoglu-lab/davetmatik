@@ -2,7 +2,8 @@ import { BookOpen, Building2, CalendarDays, ListChecks, Palette, PartyPopper } f
 import type { EventRow, User } from "@/lib/db";
 import { EVENT_TYPES } from "@/lib/util";
 import { DEFAULT_THEME, THEMES } from "@/lib/themes";
-import { SIYER_2027, categoriesToText, milestonesToText, parseSinav } from "@/lib/sinav";
+import { MAX_CATEGORIES, MAX_MILESTONES, MILESTONE_KINDS, SIYER_2027, parseSinav } from "@/lib/sinav";
+import { catColor } from "@/lib/catColors";
 import EventIcon from "./EventIcon";
 
 /** Ready-made starting points for a new event (?sablon=...). */
@@ -22,7 +23,15 @@ export default function EventForm({ user, e: existing, preset, action, submit }:
   const sx = parseSinav(e?.extra_json);
   return (
     <form action={action} className="grid" style={{ gap: 18 }}>
-      <div className="card" data-tour="type">
+      <nav className="form-nav" aria-label="Form bölümleri">
+        <a href="#f-tur" className="fn-brand">Tür</a>
+        <a href="#f-sinav" className="fn-green only-sinav-inline">Sınav</a>
+        {firma && <a href="#f-musteri" className="fn-blue">Müşteri</a>}
+        <a href="#f-bilgi" className="fn-amber">Bilgiler</a>
+        <a href="#f-tema" className="fn-pink">Tema</a>
+        <a href="#f-lcv" className="fn-teal">LCV</a>
+      </nav>
+      <div className="card fsec fsec-brand" id="f-tur" data-tour="type">
         <h2><span className="icon-tile"><PartyPopper size={18} /></span> Etkinlik türü</h2>
         <div className="type-grid">
           {Object.entries(EVENT_TYPES).map(([k, v]) => (
@@ -31,7 +40,7 @@ export default function EventForm({ user, e: existing, preset, action, submit }:
         </div>
       </div>
 
-      <div className="card only-sinav" data-tour="sinav">
+      <div className="card fsec fsec-green only-sinav" id="f-sinav" data-tour="sinav">
         <h2><span className="icon-tile green"><BookOpen size={18} /></span> Sınav / yarışma bilgileri</h2>
         <label className="field"><span>Başvuru formu linki <small>(davetiyedeki &quot;Başvuru formuna git&quot; butonu buraya açılır)</small></span>
           <input type="url" name="external_url" defaultValue={e?.external_url ?? ""} placeholder="https://…/basvuru-formu.html" /></label>
@@ -39,19 +48,51 @@ export default function EventForm({ user, e: existing, preset, action, submit }:
           <label className="field"><span>Düzenleyen kurum</span><input type="text" name="sx_organizer" defaultValue={sx.organizer ?? ""} placeholder="ör. … Vakfı" /></label>
           <label className="field"><span>Şartname linki <small>(isteğe bağlı)</small></span><input type="url" name="sx_rules" defaultValue={sx.rulesUrl ?? ""} /></label>
         </div>
-        <label className="field"><span>Kategoriler <small>(her satıra bir kategori: Başlık | Kimler | Kitap | Sınav biçimi | Ödül)</small></span>
-          <textarea name="sx_categories" rows={4} defaultValue={categoriesToText(sx.categories)} placeholder="1. Kategori | 4. ve 5. sınıflar | Yazar — Kitap adı | 60 soru · 90 dk | 400 ödül" /></label>
-        <label className="field"><span>Önemli tarihler <small>(her satıra: YYYY-AA-GG [SS:DD] | Açıklama — &quot;Son başvuru&quot; ve &quot;Sınav günü&quot; geri sayım olur)</small></span>
-          <textarea name="sx_milestones" rows={4} defaultValue={milestonesToText(sx.milestones)} placeholder={"2027-01-22 | Son başvuru günü\n2027-02-14 11:00 | Sınav günü"} /></label>
+        <div className="field"><span>Kategoriler <small>(başlığı boş bırakılan satır kaydedilmez)</small></span>
+          <div className="cat-rows">
+            {Array.from({ length: Math.min(MAX_CATEGORIES, Math.max(4, sx.categories.length + 1)) }, (_, i) => {
+              const c = sx.categories[i]; const col = catColor(i);
+              return (
+                <fieldset key={i} className="cat-row" style={{ "--c": col.ring, "--c-bg": col.bg, "--c-fg": col.fg } as React.CSSProperties}>
+                  <legend><b>{i + 1}</b>{col.label}</legend>
+                  <input type="text" name={`cat_${i}_title`} defaultValue={c?.title ?? ""} placeholder={`${i + 1}. Kategori`} aria-label={`${i + 1}. kategori başlığı`} />
+                  <input type="text" name={`cat_${i}_who`} defaultValue={c?.who ?? ""} placeholder="Kimler katılabilir (ör. 4. ve 5. sınıflar)" aria-label="Kimler katılabilir" />
+                  <input type="text" name={`cat_${i}_book`} defaultValue={c?.book ?? ""} placeholder="Kitap (Yazar — Kitap adı)" aria-label="Kitap" />
+                  <div className="cat-row-2">
+                    <input type="text" name={`cat_${i}_format`} defaultValue={c?.format ?? ""} placeholder="Sınav biçimi (60 soru · 90 dk)" aria-label="Sınav biçimi" />
+                    <input type="text" name={`cat_${i}_prize`} defaultValue={c?.prize ?? ""} placeholder="Ödül (ör. 4 umre + 150 ödül)" aria-label="Ödül" />
+                  </div>
+                </fieldset>
+              );
+            })}
+          </div>
+        </div>
+        <div className="field"><span>Önemli tarihler <small>(&quot;Son başvuru&quot; ve &quot;Sınav günü&quot; davetiyede geri sayım olur)</small></span>
+          <div className="ms-rows">
+            {Array.from({ length: Math.min(MAX_MILESTONES, Math.max(4, sx.milestones.length + 1)) }, (_, i) => {
+              const m = sx.milestones[i];
+              return (
+                <div key={i} className={`ms-row ms-${m?.kind ?? "bos"}`}>
+                  <input type="date" name={`ms_${i}_date`} defaultValue={m?.date ?? ""} aria-label="Tarih" />
+                  <input type="time" name={`ms_${i}_time`} defaultValue={m?.time ?? ""} aria-label="Saat (isteğe bağlı)" />
+                  <select name={`ms_${i}_kind`} defaultValue={m?.kind ?? "diger"} aria-label="Tarih türü">
+                    {MILESTONE_KINDS.map((k) => <option key={k.id} value={k.id}>{k.label}</option>)}
+                  </select>
+                  <input type="text" name={`ms_${i}_label`} defaultValue={m?.label ?? ""} placeholder="Açıklama (ör. Son başvuru günü)" aria-label="Açıklama" />
+                </div>
+              );
+            })}
+          </div>
+        </div>
         <label className="field"><span>Ödüller <small>(tek satır özet)</small></span><input type="text" name="sx_prizes" defaultValue={sx.prizes ?? ""} /></label>
         <div className="row">
-          <label className="field"><span>Başvurudan önce hazır olsun <small>(her satıra bir madde)</small></span><textarea name="sx_checklist" rows={4} defaultValue={sx.checklist.join("\n")} /></label>
-          <label className="field"><span>Sınav günü hatırlatmaları <small>(her satıra bir madde)</small></span><textarea name="sx_examday" rows={4} defaultValue={sx.examDay.join("\n")} /></label>
+          <label className="field"><span>Başvurudan önce hazır olsun <small>(her satıra bir madde)</small></span><textarea name="sx_checklist" rows={6} defaultValue={sx.checklist.join("\n")} /></label>
+          <label className="field"><span>Sınav günü hatırlatmaları <small>(her satıra bir madde)</small></span><textarea name="sx_examday" rows={6} defaultValue={sx.examDay.join("\n")} /></label>
         </div>
       </div>
 
       {firma && (
-        <div className="card">
+        <div className="card fsec fsec-blue" id="f-musteri">
           <h2><span className="icon-tile blue"><Building2 size={18} /></span> Müşteri bilgisi</h2>
           <div className="row">
             <label className="field"><span>Müşteri adı</span><input type="text" name="client_name" defaultValue={e?.client_name ?? ""} placeholder="ör. Ayşe Yılmaz" /></label>
@@ -61,7 +102,7 @@ export default function EventForm({ user, e: existing, preset, action, submit }:
         </div>
       )}
 
-      <div className="card" data-tour="info">
+      <div className="card fsec fsec-amber" id="f-bilgi" data-tour="info">
         <h2><span className="icon-tile amber"><CalendarDays size={18} /></span> Davetiye bilgileri</h2>
         <div className="row">
           <label className="field"><span>İsim <small>(gelin / çocuk / kutlanan / etkinlik adı)</small></span><input type="text" name="name1" required defaultValue={e?.name1 ?? ""} placeholder="Ayşe" /></label>
@@ -79,8 +120,8 @@ export default function EventForm({ user, e: existing, preset, action, submit }:
         <label className="field" style={{ marginBottom: 0 }}><span>Davet eden</span><input type="text" name="family" defaultValue={e?.family ?? ""} placeholder="Yılmaz ve Demir Aileleri" /></label>
       </div>
 
-      <div className="card" data-tour="theme">
-        <h2><span className="icon-tile"><Palette size={18} /></span> Tema ve zemin</h2>
+      <div className="card fsec fsec-pink" id="f-tema" data-tour="theme">
+        <h2><span className="icon-tile pink"><Palette size={18} /></span> Tema ve zemin</h2>
         <div className="theme-grid">
           {THEMES.map((t) => (
             <label key={t.id}>
@@ -93,8 +134,8 @@ export default function EventForm({ user, e: existing, preset, action, submit }:
         </div>
       </div>
 
-      <div className="card" data-tour="rsvp">
-        <h2><span className="icon-tile green"><ListChecks size={18} /></span> Katılım bildirimi (LCV)</h2>
+      <div className="card fsec fsec-teal" id="f-lcv" data-tour="rsvp">
+        <h2><span className="icon-tile teal"><ListChecks size={18} /></span> Katılım bildirimi (LCV)</h2>
         <label className="field"><span>Son cevap tarihi <small>(isteğe bağlı)</small></span><input type="date" name="rsvp_deadline" defaultValue={e?.rsvp_deadline ?? ""} style={{ maxWidth: 260 }} /></label>
         <label className="switch-card"><input type="checkbox" name="open_rsvp" defaultChecked={!!e?.open_rsvp} />
           <span><b>Açık LCV linki</b><br /><span className="small muted">Listede olmayan kişiler de genel linkten adını yazıp katılım bildirebilsin. WhatsApp grubu veya Instagram paylaşımı için idealdir.</span></span></label>

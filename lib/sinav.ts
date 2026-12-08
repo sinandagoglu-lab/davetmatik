@@ -155,3 +155,45 @@ export function textToMilestones(t: string): SinavMilestone[] {
 export function textToList(t: string, max = 12) {
   return t.split("\n").map((s) => s.trim().slice(0, 200)).filter(Boolean).slice(0, max);
 }
+
+// ---------- Row-based form format (event form: one mini-card per category / date) ----------
+export const MAX_CATEGORIES = 8;
+export const MAX_MILESTONES = 10;
+export const MILESTONE_KINDS: { id: NonNullable<SinavMilestone["kind"]>; label: string }[] = [
+  { id: "basvuru-son", label: "Son başvuru" },
+  { id: "yer-ilan", label: "Sınav yerleri ilanı" },
+  { id: "sinav", label: "Sınav günü" },
+  { id: "sonuc", label: "Sonuç" },
+  { id: "diger", label: "Diğer" },
+];
+
+type Get = (key: string) => string;
+const clip = (v: string, n = 200) => v.trim().slice(0, n);
+
+/** Read cat_{i}_title/who/book/format/prize rows; rows without a title are dropped; ids renumbered k1..kn. */
+export function rowsToCategories(get: Get): SinavCategory[] {
+  const out: SinavCategory[] = [];
+  for (let i = 0; i < MAX_CATEGORIES; i++) {
+    const title = clip(get(`cat_${i}_title`), 80);
+    if (!title) continue;
+    const opt = (k: string) => clip(get(`cat_${i}_${k}`)) || undefined;
+    out.push({ id: `k${out.length + 1}`, title, who: clip(get(`cat_${i}_who`)), book: opt("book"), format: opt("format"), prize: opt("prize") });
+  }
+  return out;
+}
+
+/** Read ms_{i}_date/time/label/kind rows; rows without a valid date are dropped; sorted by date. */
+export function rowsToMilestones(get: Get): SinavMilestone[] {
+  const out: SinavMilestone[] = [];
+  for (let i = 0; i < MAX_MILESTONES; i++) {
+    const date = clip(get(`ms_${i}_date`), 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
+    const time = clip(get(`ms_${i}_time`), 5);
+    const kindIn = get(`ms_${i}_kind`);
+    const label = clip(get(`ms_${i}_label`), 120) || (MILESTONE_KINDS.find((k) => k.id === kindIn)?.label ?? "Tarih");
+    const kind = MILESTONE_KINDS.some((k) => k.id === kindIn) ? (kindIn as SinavMilestone["kind"])
+      : KIND_GUESS.find(([re]) => re.test(label))?.[1] ?? "diger";
+    out.push({ date, time: /^\d{1,2}:\d{2}$/.test(time) ? time : undefined, label, kind });
+  }
+  return out.sort((a, b) => a.date.localeCompare(b.date));
+}

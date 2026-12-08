@@ -116,7 +116,7 @@ svg.lucide { flex: none; }
 label.field { display: block; margin-bottom: 14px; }
 label.field > span { display: block; font-size: 13px; font-weight: 600; color: var(--ink-2); margin-bottom: 6px; }
 label.field > span small { font-weight: 500; color: var(--muted); }
-input[type=text], input[type=email], input[type=password], input[type=tel], input[type=date],
+input[type=text], input[type=email], input[type=password], input[type=tel], input[type=date], input[type=url],
 input[type=time], input[type=number], input[type=search], select, textarea {
   width: 100%; height: 44px; padding: 0 14px; border: 1px solid var(--line-2); border-radius: 12px;
   font: inherit; font-size: 15px; background: #fff; color: var(--ink); transition: border-color .15s, box-shadow .15s;
