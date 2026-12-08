@@ -1,7 +1,7 @@
 import Link from "next/link";
 import {
   Check, ClipboardPaste, Clock, Copy, Download, ExternalLink, Eye, FileCheck2, Image as ImageIcon, Link2, MessageCircle,
-  Palette, Phone, Plus, Search, Send, Share2, Trash2, UserCheck, UserX, Users, X,
+  ListOrdered, Palette, Phone, Plus, Search, Send, Share2, Trash2, UserCheck, UserX, Users, X,
 } from "lucide-react";
 import { Tip } from "@/components/Guide";
 import { TIPS } from "@/lib/guide";
@@ -10,7 +10,8 @@ import { catColor } from "@/lib/catColors";
 import { EVENT_TYPES, eventNames, formatDate, formatPhone } from "@/lib/util";
 import { addGuest, deleteGuest, importGuests, setGuestCategory, setGuestStatus } from "@/app/actions/guests";
 import { CatChip, StatusChip, catPos } from "./CatChip";
-import { STATUS_COLOR, initials, panelHref, pct, when, type PanelData } from "./shared";
+import { buildQueue } from "@/lib/sendQueue";
+import { STATUS_COLOR, filterGuests, initials, panelHref, pct, when, type PanelData } from "./shared";
 
 export default function GuestsTab({ d, sp, guide }: {
   d: PanelData; sp: { s?: string; q?: string; kat?: string }; guide: Record<string, unknown>;
@@ -24,10 +25,7 @@ export default function GuestsTab({ d, sp, guide }: {
   const filter = sp.s ?? "tumu";
   const kat = sinav ? sp.kat ?? "" : "";
   const q = (sp.q ?? "").trim().toLocaleLowerCase("tr-TR");
-  const byStatus = (k: string, list = all) => (k === "tumu" ? list : k === "gonderilmedi" ? list.filter((g) => !g.sent_at && !g.self_registered) : list.filter((g) => g.status === k));
-  const inCat = kat === "yok" ? all.filter((g) => !cats.some((c) => c.id === g.category)) : kat ? all.filter((g) => g.category === kat) : all;
-  let list = byStatus(filter, inCat);
-  if (q) list = list.filter((g) => (g.name + " " + (g.phone ?? "")).toLocaleLowerCase("tr-TR").includes(q));
+  const list = filterGuests(d, sp);
   const statusChips: [string, string, string | null][] = [
     ["tumu", "Tümü", null], ["katiliyor", labels.katiliyor, STATUS_COLOR.katiliyor], ["bekliyor", labels.bekliyor, STATUS_COLOR.bekliyor],
     ["katilmiyor", labels.katilmiyor, STATUS_COLOR.katilmiyor], ["gonderilmedi", "Gönderilmedi", "#c4bfd3"],
@@ -156,7 +154,7 @@ export default function GuestsTab({ d, sp, guide }: {
             <span className="filter-label">Durum</span>
             {statusChips.map(([k, l, color]) => (
               <Link key={k} href={href({ s: k === "tumu" ? undefined : k })} className={`fchip ${filter === k ? "on" : ""}`} aria-current={filter === k ? "true" : undefined}>
-                {color && <i style={{ background: color }} />}{l} <span className="count">{byStatus(k, inCat).length}</span>
+                {color && <i style={{ background: color }} />}{l} <span className="count">{filterGuests(d, { s: k, kat: sp.kat }).length}</span>
               </Link>
             ))}
           </div>
@@ -181,6 +179,25 @@ export default function GuestsTab({ d, sp, guide }: {
             <Link href={`/panel/${e.id}#davetliler`} className="clear-filters"><X size={13} /> Filtreleri temizle · {list.length} sonuç</Link>
           )}
         </div>
+
+        {list.length > 0 && (() => {
+          const qd = buildQueue(list, { categoryOrder: cats.map((c) => c.id) });
+          const qs = new URLSearchParams(Object.entries({ s: filter === "tumu" ? "" : filter, kat, q: sp.q ?? "" }).filter(([, v]) => v)).toString();
+          return (
+            <div className="bulk-send">
+              <span className="icon-tile green"><ListOrdered size={18} /></span>
+              <div>
+                <b>Bu listeye sırayla gönder</b>
+                <small>{qd.items.length > 0
+                  ? `${qd.items.length} numaraya davetiye hazır${qd.skipped.length ? ` · ${qd.skipped.length} kişi atlanacak (numarasız / zaten gönderildi)` : ""}`
+                  : "Bu listedeki herkese zaten gönderildi ya da numarası yok."}</small>
+              </div>
+              <Link className={`btn ${qd.items.length ? "btn-wa" : "btn-ghost"}`} href={`/panel/${e.id}/gonder${qs ? "?" + qs : ""}`}>
+                <Send size={16} /> {qd.items.length ? "Gönderime başla" : "Listeyi gör"}
+              </Link>
+            </div>
+          );
+        })()}
 
         {list.length === 0 ? (
           <div className="empty">{all.length === 0 ? "Henüz davetli eklenmedi. Yukarıdan tek tek ya da Excel'den toplu ekleyebilirsiniz." : "Bu filtrede davetli yok."}</div>

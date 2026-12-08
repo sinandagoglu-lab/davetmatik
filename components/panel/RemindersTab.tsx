@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BellRing, CheckCircle2, Copy, Info, MessageCircle, PhoneOff, Repeat } from "lucide-react";
+import { BellRing, ListOrdered, CheckCircle2, Copy, Info, MessageCircle, PhoneOff, Repeat } from "lucide-react";
 import { CopyButton } from "@/components/ClientBits";
 import { formatDate } from "@/lib/util";
 import { matches, nextReminder, sentFor, stateLabel, type Reminder } from "@/lib/reminders";
@@ -100,6 +100,11 @@ export default function RemindersTab({ d, reminders }: { d: PanelData; reminders
                     </div>
                   </details>
 
+                  {withPhone.length - done > 0 && (
+                    <Link className={`btn rem-seq ${isNext || r.state === "bugun" ? "btn-wa" : ""}`} href={`/panel/${e.id}/gonder?h=${r.id}`}>
+                      <ListOrdered size={16} /> Sırayla gönder · {withPhone.length - done} kişi
+                    </Link>
+                  )}
                   {targets.length > 0 ? (
                     <details className={`rem-people ${withPhone.length - done === 0 ? "alldone" : ""}`} open={isNext && r.state === "bugun"}>
                       <summary>

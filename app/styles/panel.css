@@ -220,3 +220,50 @@ table.list th.num { text-align: right; }
 .ps-msg summary { cursor: pointer; font-weight: 700; font-size: 13px; color: var(--c-fg); min-height: 32px; display: flex; align-items: center; }
 .ps-msg pre { white-space: pre-wrap; word-break: break-word; font: inherit; font-size: 13px; background: #f4fbf6; border: 1px solid #d6efdd; border-radius: 12px; padding: 10px 12px; margin: 6px 0 0; }
 .ps-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* ---------- Bu listeye sırayla gönder ---------- */
+.bulk-send { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 4px 0 14px; padding: 12px 14px; border-radius: 14px;
+  background: linear-gradient(135deg, #ecfdf3, #f6fef9); border: 1px solid #bbf0cd; }
+.bulk-send > div { flex: 1; min-width: 200px; display: grid; }
+.bulk-send small { color: var(--muted); }
+.rem-seq { margin: 10px 0 4px; }
+.seq-how { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 14px; background: #f5f3ff; color: #4c3a87; font-size: 14px; margin-bottom: 16px; }
+.seq-how svg { flex: none; margin-top: 2px; }
+.seq { display: grid; gap: 16px; }
+.seq-progress { display: grid; gap: 6px; font-size: 14px; color: var(--ink-2); }
+.seq-progress .bar { height: 10px; border-radius: 99px; background: #ece8f5; overflow: hidden; }
+.seq-progress .bar i { display: block; height: 100%; background: linear-gradient(90deg, #22c55e, #16a34a); border-radius: inherit; transition: width .4s; }
+.seq-card { position: relative; display: grid; gap: 14px; padding: 22px; border: 2px solid #bbf0cd; }
+.seq-pos { position: absolute; top: 14px; right: 16px; font-weight: 800; color: var(--muted); font-size: 14px; }
+.seq-people { display: grid; gap: 10px; }
+.seq-person { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.seq-person > b { font-size: 22px; }
+.seq-person .avatar { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--grad); color: #fff; font-weight: 800; font-size: 14px; }
+.seq-meta { display: flex; gap: 8px 16px; flex-wrap: wrap; font-size: 14.5px; }
+.seq-meta .seq-phone { font-weight: 700; font-variant-numeric: tabular-nums; }
+.seq-meta .why { color: var(--muted); }
+.seq-text summary { cursor: pointer; font-weight: 700; font-size: 14px; color: var(--brand); min-height: 32px; display: flex; align-items: center; }
+.seq-text .wa-bubble { margin-top: 6px; white-space: pre-wrap; word-break: break-word; }
+.seq-send { justify-content: center; font-size: 18px; min-height: 56px; }
+.seq-wait { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; min-height: 56px; border-radius: 14px; background: #fffbeb; color: #92400e; font-weight: 700; }
+.seq-ctl { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.seq-pace { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; font-size: 13px; color: var(--muted); }
+.seq-pace button { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 4px 10px; font: inherit; font-size: 13px; cursor: pointer; min-height: 32px; }
+.seq-pace button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+.seq-done { text-align: center; display: grid; justify-items: center; gap: 8px; padding: 32px 20px; }
+.seq-done svg { color: #16a34a; }
+.seq-done h2 { margin: 4px 0 0; }
+.seq-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.seq-list button { width: 100%; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: #fff; font: inherit; text-align: left; cursor: pointer; min-height: 44px; }
+.seq-list .n { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: #f1eef8; font-size: 12.5px; font-weight: 800; flex: none; }
+.seq-list .nm { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.seq-list .cdot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.seq-list .st { font-size: 12.5px; color: var(--muted); flex: none; max-width: 45%; text-align: right; }
+.seq-list li.cur button { border-color: #22c55e; box-shadow: 0 0 0 3px rgba(34,197,94,.15); }
+.seq-list li.gonderildi button { background: #f3fbf6; }
+.seq-list li.gonderildi .n { background: #22c55e; color: #fff; }
+.seq-list li.atlandi button { opacity: .6; }
+.seq-foot { display: grid; gap: 12px; margin-top: 18px; justify-items: start; }
+.seq-skipped summary { cursor: pointer; font-weight: 700; display: flex; gap: 6px; align-items: center; min-height: 32px; }
+.seq-skipped ul { margin: 6px 0 0; padding-left: 20px; font-size: 14px; }
+@media (max-width: 640px) { .seq-pace { margin-left: 0; } .seq-list .st { display: none; } .seq-person > b { font-size: 19px; } }

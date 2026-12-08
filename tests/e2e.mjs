@@ -241,13 +241,19 @@ try {
 
     // WhatsApp reminder link: per-guest book reminder with the guest's own category
     await fp.goto(`${B}/panel/${sid}?sekme=hatirlatmalar`);
-    const remHref = await fp.locator("li", { hasText: "Ahmet Yılmaz" }).locator('a[href*="?h=kitap"]').first().getAttribute("href");
+    const remHref = await fp.locator("li", { hasText: "Ahmet Yılmaz" }).locator('a[href*="/wa/"][href*="?h=kitap"]').first().getAttribute("href");
     assert.match(remHref, new RegExp(`^/panel/${sid}/wa/\\d+\\?h=kitap$`));
     const rem = await fp.request.get(`${B}${remHref}`, { maxRedirects: 0 });
     assert.equal(rem.status(), 307);
     const remText = decodeURIComponent(new URL(rem.headers().location).searchParams.get("text"));
     assert.match(rem.headers().location, /^https:\/\/wa\.me\/905321112233\?text=/);
     assert.match(remText, /^Sayın Ahmet Yılmaz,/); assert.match(remText, /3\. Kategori soruları şu kitaptan: .*Suat Çetin/);
+    // sequential send: queue for the book reminder (phone numbers only, merged, ordered)
+    await fp.goto(`${B}/panel/${sid}/gonder?h=kitap`);
+    const qn = await fp.locator(".seq-list .nm").allInnerTexts();
+    assert.ok(qn.length >= 1 && !qn.some((n) => n.includes("Mert Can")), "numarasız kişi sırada olmamalı");
+    assert.match(await fp.locator("a.seq-send").getAttribute("href"), new RegExp(`^/panel/${sid}/wa/\\d+\\?h=kitap`));
+    ok(`sınav: sırayla gönder kuyruğu (${qn.length} numara)`);
     assert.match(remText, new RegExp(`/d/[^?]+\\?k=`));
     ok("sınav: WhatsApp hatırlatma linki (kategorinin kitabı)");
 

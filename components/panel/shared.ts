@@ -55,3 +55,16 @@ export function initials(s: string) {
 }
 
 export const pct = (n: number, total: number) => (total ? Math.round((n / total) * 100) : 0);
+
+/** Guest list filters shared by the Davetliler tab and the sequential send page. */
+export type GuestFilter = { s?: string; kat?: string; q?: string };
+export function filterGuests(d: Pick<PanelData, "all" | "sinav" | "x">, f: GuestFilter): Guest[] {
+  const cats = d.x?.categories ?? [];
+  const filter = f.s ?? "tumu";
+  const kat = d.sinav ? f.kat ?? "" : "";
+  const q = (f.q ?? "").trim().toLocaleLowerCase("tr-TR");
+  const inCat = kat === "yok" ? d.all.filter((g) => !cats.some((c) => c.id === g.category)) : kat ? d.all.filter((g) => g.category === kat) : d.all;
+  let list = filter === "tumu" ? inCat : filter === "gonderilmedi" ? inCat.filter((g) => !g.sent_at && !g.self_registered) : inCat.filter((g) => g.status === filter);
+  if (q) list = list.filter((g) => (g.name + " " + (g.phone ?? "")).toLocaleLowerCase("tr-TR").includes(q));
+  return list;
+}

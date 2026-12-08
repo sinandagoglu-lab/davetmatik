@@ -67,3 +67,11 @@ export async function setGuestCategory(eventId: number, guestId: number, fd: For
   guests.setCategory(guestId, cleanCategory(e, fd.get("category")));
   revalidatePath(`/panel/${eventId}`);
 }
+
+/** Sequential send: the organizer sent it outside the WhatsApp link (or confirms it), mark as sent. */
+export async function markGuestsSent(eventId: number, guestIds: number[]) {
+  const user = await requireUser();
+  ownedEvent(user, eventId);
+  for (const gid of guestIds.slice(0, 10)) if (guests.inEvent(eventId, gid)) guests.markSent(gid);
+  // no revalidatePath: refreshing would reshuffle the queue the organizer is working through
+}
