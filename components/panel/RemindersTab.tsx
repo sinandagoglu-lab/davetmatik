@@ -5,6 +5,7 @@ import { formatDate } from "@/lib/util";
 import { matches, nextReminder, sentFor, stateLabel, type Reminder } from "@/lib/reminders";
 import { CatChip, StatusChip } from "./CatChip";
 import { STATUS_COLOR, type PanelData } from "./shared";
+import PosterShare from "./PosterShare";
 
 const MONTHS = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"];
 
@@ -42,6 +43,8 @@ export default function RemindersTab({ d, reminders }: { d: PanelData; reminders
           </a>
         )}
       </div>
+
+      {sinav && <PosterShare d={d} />}
 
       {reminders.length === 0 ? (
         <div className="card empty">Hatırlatma oluşturmak için etkinliğe tarih ekleyin. <Link href={`/panel/${e.id}/duzenle`}>Bilgileri düzenle</Link></div>

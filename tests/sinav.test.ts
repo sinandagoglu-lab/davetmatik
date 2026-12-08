@@ -83,3 +83,31 @@ test("isEmptySinav: boş form verisi saklanmaz, dolu olan saklanır", async () =
   assert.equal(isEmptySinav({ ...EMPTY_SINAV }), true);
   assert.equal(isEmptySinav(SIYER_2027.extra), false);
 });
+
+import { SIYER_2027 as S27, isOwnPosterUrl, prizeTablesToText, prizeTotal, textToPrizeTables } from "../lib/sinav";
+
+test("ödüller: şablon toplamları şartnameyle aynı (umre hariç)", () => {
+  const t = Object.fromEntries(S27.extra.categories.map((c) => [c.id, (c.prizeTables ?? []).map(prizeTotal)]));
+  assert.deepEqual(t, { k1: [402], k2: [301, 301], k3: [150], k4: [150] });
+  const umre = S27.extra.categories.flatMap((c) => c.prizeTables ?? []).flatMap((x) => x.items).filter((i) => /umre/i.test(i.name));
+  assert.equal(umre.reduce((n, i) => n + i.qty, 0), 10, "toplam 10 umre");
+  assert.equal(S27.extra.categories.reduce((n, c) => n + (c.posters?.length ?? 0), 0), 5, "5 afiş");
+});
+
+test("ödüller: metin biçimi gidiş-dönüş; alt grup başlığı, hatalı satır ve adet temizliği", () => {
+  const k2 = S27.extra.categories[1].prizeTables!;
+  assert.deepEqual(textToPrizeTables(prizeTablesToText(k2)), k2.map((t) => ({ ...t, items: t.items.map((i) => ({ ...i, note: i.note })) })));
+  const p = textToPrizeTables("Tablet | 10 adet | 8 inç\nbozuk\nSıfır | 0\n## Lise\nDrone | 7");
+  assert.equal(p.length, 2);
+  assert.deepEqual(p[0].items, [{ name: "Tablet", qty: 10, note: "8 inç" }]);
+  assert.equal(p[1].title, "Lise");
+});
+
+test("afiş: yalnızca kendi sunduğumuz adresler kabul edilir", () => {
+  assert.ok(isOwnPosterUrl("/sablon/siyer2027/afis-k1.jpg", "x"));
+  assert.ok(isOwnPosterUrl("/gorsel/siyer-ab/afis/k2-abc.jpg", "siyer-ab"));
+  assert.ok(!isOwnPosterUrl("/gorsel/baska/afis/k2-abc.jpg", "siyer-ab"), "başka etkinliğin afişi");
+  assert.ok(!isOwnPosterUrl("https://kotu.site/a.jpg", "x"));
+  assert.ok(!isOwnPosterUrl("/sablon/../data/davetmatik.db", "x"));
+  assert.ok(!isOwnPosterUrl("javascript:alert(1)", "x"));
+});

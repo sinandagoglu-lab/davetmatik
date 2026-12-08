@@ -199,3 +199,24 @@ table.list th.num { text-align: right; }
   .ptab > span:not(.ptab-badge) { overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
   .ptab-badge { font-size: 10.5px; padding: 1px 7px; }
 }
+
+/* ---------- Gruplara göre afiş paylaş ---------- */
+.poster-share { margin-bottom: 18px; }
+.ps-head { display: flex; gap: 12px; align-items: flex-start; }
+.ps-head h2 { margin: 0 0 4px; font-size: 18px; }
+.ps-head p { margin: 0; }
+.ps-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 14px; margin-top: 16px; }
+.ps-cat { min-width: 0; border: 1.5px solid var(--c); border-top-width: 5px; border-radius: 16px; padding: 14px; background: linear-gradient(180deg, var(--c-bg), #fff 55%); display: grid; gap: 10px; align-content: start; }
+.ps-cat header { display: flex; gap: 10px; align-items: center; }
+.ps-cat header > div b { display: block; }
+.ps-cat header small { color: var(--muted); }
+.ps-meta { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 13px; font-weight: 600; color: var(--c-fg); }
+.ps-posters { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
+.ps-posters figure { margin: 0; display: grid; gap: 6px; }
+.ps-posters img { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 12px; border: 1px solid var(--line); display: block; }
+.ps-posters figcaption { display: grid; grid-template-rows: 18px auto; gap: 4px; font-size: 13px; }
+.ps-posters figcaption b { color: var(--c-fg); }
+.ps-posters .btn { justify-content: center; }
+.ps-msg summary { cursor: pointer; font-weight: 700; font-size: 13px; color: var(--c-fg); min-height: 32px; display: flex; align-items: center; }
+.ps-msg pre { white-space: pre-wrap; word-break: break-word; font: inherit; font-size: 13px; background: #f4fbf6; border: 1px solid #d6efdd; border-radius: 12px; padding: 10px 12px; margin: 6px 0 0; }
+.ps-actions { display: flex; gap: 8px; flex-wrap: wrap; }

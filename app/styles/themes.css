@@ -142,3 +142,22 @@ div.field > span { display: block; font-size: 13px; font-weight: 600; color: var
 div.field > span small { font-weight: 500; color: var(--muted); }
 .cat-row input:first-of-type { font-weight: 400; }
 .cat-row > input[name$="_title"] { font-weight: 700; }
+
+/* Category card: posters + prize list (collapsible) */
+.cat-more { border-top: 1px dashed var(--c); padding-top: 8px; margin-top: 2px; }
+.cat-more summary { cursor: pointer; display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 13px; color: var(--c-fg); list-style: none; min-height: 32px; }
+.cat-more summary::-webkit-details-marker { display: none; }
+.cat-more summary small { margin-left: auto; font-weight: 600; color: #6b6280; }
+.cat-more[open] summary { margin-bottom: 8px; }
+.cat-posters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+.cat-poster { position: relative; width: 92px; display: grid; gap: 4px; font-size: 12px; }
+.cat-poster img { width: 92px; height: 138px; object-fit: cover; border-radius: 10px; border: 1px solid var(--line, #e7e4f0); background: #f4f2f8; }
+.cat-poster-label { font-weight: 700; color: var(--c-fg); }
+.cat-poster-del { display: inline-flex; align-items: center; gap: 4px; color: #b42318; }
+.cat-poster-del input { width: 14px; height: 14px; }
+.cat-upload { display: grid; gap: 6px; margin-bottom: 8px; }
+.cat-upload input[type=file] { font-size: 13px; }
+.cat-prizes { display: block; }
+.cat-prizes > span { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; }
+.cat-prizes small { font-weight: 500; color: #6b6280; }
+.cat-prizes textarea { font-size: 13px; min-height: 120px; }

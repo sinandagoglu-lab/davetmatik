@@ -1,17 +1,17 @@
 import {
   AlertCircle, ArrowRight, BookOpen, Building2, CalendarClock, CalendarDays, CalendarPlus, Check, CheckCircle2,
   ClipboardCheck, Clock, ExternalLink, FileText, Gift, Hourglass, Layers, ListChecks, MapPin, Navigation,
-  Sparkles, Trophy, Users, X,
+  Sparkles, Trophy, Users, X, ZoomIn,
 } from "lucide-react";
 import type { EventRow, Guest } from "@/lib/db";
-import type { SinavCategory } from "@/lib/sinav";
+import { isUmre, prizeTotal, type SinavCategory } from "@/lib/sinav";
 import { catColor, catIndex } from "@/lib/catColors";
 import { eventTitle, formatDate, mapsUrl, statusLabels } from "@/lib/util";
 import { applyRespond, chooseCategory, openApply } from "@/app/actions/rsvp";
 import SinavTabs, { StickyApply, type TabId } from "./SinavTabs";
 import { dateTime, daysLeft, shortDate, sinavView, timeline } from "./sinav-view";
 
-type SP = { tesekkur?: string; kapali?: string; hata?: string; kategori?: string };
+type SP = { tesekkur?: string; kapali?: string; hata?: string; kategori?: string; kat?: string };
 
 const TABS: { id: TabId; label: string }[] = [
   { id: "genel", label: "Genel" },
@@ -37,6 +37,58 @@ function catPos(cats: SinavCategory[], id: string | null | undefined) {
   return i >= 0 ? i : catIndex(id);
 }
 
+/** Category prize posters as tappable thumbnails (open full size in a new tab). */
+function Posters({ c, size = "md" }: { c: SinavCategory; size?: "sm" | "md" }) {
+  if (!c.posters?.length) return null;
+  return (
+    <div className={`sx-posters ${size}`}>
+      {c.posters.map((p) => (
+        <a key={p.src} href={p.src} target="_blank" rel="noopener" className="sx-poster" aria-label={`${c.title}${p.label ? " — " + p.label : ""} ödül afişini büyük aç`}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={p.thumb ?? p.src} alt="" loading="lazy" />
+          <span className="sx-poster-cap">{p.label ? <b>{p.label}</b> : null}<ZoomIn size={14} aria-hidden="true" /> Büyüt</span>
+        </a>
+      ))}
+    </div>
+  );
+}
+
+/** One category's prizes: posters + detailed tables (umre separately, counted total). */
+function PrizeBlock({ c, i, mine }: { c: SinavCategory; i: number; mine: boolean }) {
+  const col = catColor(i);
+  const tables = c.prizeTables ?? [];
+  return (
+    <article className={`sx-prize-cat${mine ? " mine" : ""}`} id={`odul-${c.id}`}
+      style={{ "--c-fg": col.fg, "--c-bg": col.bg, "--c-ring": col.ring } as React.CSSProperties}>
+      <header>
+        <CatChip c={c} i={i} big />
+        <div><h3>{c.title}</h3><small>{c.who}</small></div>
+        {mine && <span className="sx-mine"><Check size={16} /> Sizin kategoriniz</span>}
+      </header>
+      {c.prize && <p className="sx-prize-sum"><Trophy size={18} aria-hidden="true" /> {c.prize}</p>}
+      <Posters c={c} />
+      {tables.map((t, ti) => {
+        const umre = t.items.filter(isUmre);
+        return (
+          <div key={ti} className="sx-ptable">
+            {t.title && <h4>{t.title}</h4>}
+            {umre.map((u) => <div key={u.name} className="sx-umre"><Sparkles size={18} aria-hidden="true" /> {u.qty} {u.name} ödülü</div>)}
+            <table>
+              <thead><tr><th scope="col">Ödül</th><th scope="col" className="n">Adet</th></tr></thead>
+              <tbody>
+                {t.items.filter((it) => !isUmre(it)).map((it) => (
+                  <tr key={it.name}><td>{it.name}{it.note && <small>{it.note}</small>}</td><td className="n">{it.qty}</td></tr>
+                ))}
+              </tbody>
+              <tfoot><tr><th scope="row">Toplam</th><td className="n">{prizeTotal(t)}</td></tr></tfoot>
+            </table>
+          </div>
+        );
+      })}
+    </article>
+  );
+}
+
 function PanelHead({ icon, eyebrow, title, sub }: { icon: React.ReactNode; eyebrow: string; title: string; sub?: React.ReactNode }) {
   return (
     <header className="sx-phead">
@@ -52,6 +104,10 @@ export default function SinavInvitation({ e, guest, sp, closed }: { e: EventRow;
   const labels = statusLabels("sinav");
   const cats = x.categories;
   const myCat = guest?.category ? cats.find((c) => c.id === guest.category) : undefined;
+  /** Category to put first: the guest's own, or the one the shared link points to (?kat=k2). */
+  const focusCat = myCat ?? (sp.kat ? cats.find((c) => c.id === sp.kat) : undefined);
+  const prizeOrder = focusCat ? [focusCat, ...cats.filter((c) => c !== focusCat)] : cats;
+  const hasPrizeDetail = cats.some((c) => c.posters?.length || c.prizeTables?.length);
   const canAnswer = !!guest || !!e.open_rsvp;
   const applied = guest?.status === "katiliyor";
   const url = e.external_url;
@@ -151,6 +207,19 @@ export default function SinavInvitation({ e, guest, sp, closed }: { e: EventRow;
             </a>
           )}
 
+          {focusCat?.posters?.length ? (
+            <a className="sx-card sx-mycat-prize" href={`#odul-${focusCat.id}`} data-tab-link="oduller">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={focusCat.posters[0].thumb ?? focusCat.posters[0].src} alt="" loading="lazy" />
+              <span>
+                <CatChip c={focusCat} i={catPos(cats, focusCat.id)} />
+                <b>{myCat ? "Kategorinizin ödülleri" : `${focusCat.title} ödülleri`}</b>
+                <small>{focusCat.prize ?? "Ödül listesini görün"}</small>
+                <span className="sx-more">Ödüllere bak <ArrowRight size={16} aria-hidden="true" /></span>
+              </span>
+            </a>
+          ) : null}
+
           {(v.deadline || v.exam || v.result) && <div className="sx-card sx-keydates">
             <h3><CalendarClock size={19} aria-hidden="true" /> Önemli {[v.deadline, v.exam, v.result].filter(Boolean).length === 3 ? "3 tarih" : "tarihler"}</h3>
             <ul>
@@ -208,6 +277,8 @@ export default function SinavInvitation({ e, guest, sp, closed }: { e: EventRow;
                     {c.format && <li><Clock size={19} aria-hidden="true" /><span><small>Sınav</small>{c.format}</span></li>}
                     {c.prize && <li><Trophy size={19} aria-hidden="true" /><span><small>Ödül</small>{c.prize}</span></li>}
                   </ul>
+                  {!!c.posters?.length && <Posters c={c} size="sm" />}
+                  {!!c.prizeTables?.length && <a className="sx-more sx-cat-prizes" href={`#odul-${c.id}`}>Ödül listesi <ArrowRight size={16} aria-hidden="true" /></a>}
                   {guest && !mine && (
                     <form action={chooseCategory.bind(null, guest.token, c.id)}>
                       <button className="sx-btn-cat"><Check size={18} /> Benim kategorim bu</button>
@@ -264,7 +335,20 @@ export default function SinavInvitation({ e, guest, sp, closed }: { e: EventRow;
               <p>{x.prizes}</p>
             </div>
           )}
-          {cats.some((c) => c.prize) && (
+          {hasPrizeDetail && (
+            <>
+              {cats.length > 1 && (
+                <nav className="sx-prize-jump" aria-label="Kategoriye git">
+                  {prizeOrder.map((c) => <a key={c.id} href={`#odul-${c.id}`}><CatChip c={c} i={catPos(cats, c.id)} /></a>)}
+                </nav>
+              )}
+              <div className="sx-prize-cats">
+                {prizeOrder.map((c) => <PrizeBlock key={c.id} c={c} i={catPos(cats, c.id)} mine={c === myCat} />)}
+              </div>
+              <p className="sx-note">Afişe dokunarak büyük hâlini açabilir, telefonunuza kaydedip paylaşabilirsiniz.</p>
+            </>
+          )}
+          {!hasPrizeDetail && cats.some((c) => c.prize) && (
             <ul className="sx-prize-list">
               {cats.filter((c) => c.prize).map((c) => {
                 const i = cats.indexOf(c);

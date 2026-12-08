@@ -62,6 +62,11 @@ export const events = {
       d.designJson, d.hasPhoto, d.type, d.name1, d.name2, d.date, d.time, d.place, d.message, d.family, id);
   },
 
+  /** Replace only the type-specific JSON (e.g. after saving uploaded category posters). */
+  setExtra(id: number, extraJson: string | null) {
+    db().prepare("UPDATE events SET extra_json = ? WHERE id = ?").run(extraJson, id);
+  },
+
   remove(id: number) {
     db().prepare("DELETE FROM events WHERE id = ?").run(id);
   },

@@ -14,7 +14,7 @@ import { dateTime, sinavView } from "@/components/davetiye/sinav-view";
 
 type Props = {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ k?: string; tesekkur?: string; kapali?: string; hata?: string; degistir?: string; onizleme?: string; kategori?: string }>;
+  searchParams: Promise<{ k?: string; tesekkur?: string; kapali?: string; hata?: string; degistir?: string; onizleme?: string; kategori?: string; kat?: string }>;
 };
 
 function loadEvent(slug: string) {
@@ -24,14 +24,20 @@ function loadEvent(slug: string) {
 }
 
 /** Link preview for WhatsApp / Instagram. */
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const { slug } = await params;
+  const sp = await searchParams;
   const e = loadEvent(slug);
   const base = await baseUrl();
   const title = `${eventNames(e)} · ${eventTitle(e)}`;
   let description = [formatDate(e.date), e.time, e.place].filter(Boolean).join(" · ") || e.message || "";
+  let image = e.has_image ? `${base}/gorsel/${e.slug}` : null;
   if (e.type === "sinav") {
     const v = sinavView(e);
+    // A guest's (or a ?kat= group link's) preview shows that category's prize poster.
+    const catId = (sp.k ? guests.byToken(sp.k, e.id)?.category : null) ?? sp.kat;
+    const poster = v.x.categories.find((c) => c.id === catId)?.posters?.[0];
+    if (poster) image = base + (poster.thumb ?? poster.src);
     description = [v.deadline && `Son başvuru: ${dateTime({ date: v.deadline.date })}`, v.exam && `Sınav: ${dateTime(v.exam)}`]
       .filter(Boolean).join(" · ") || description;
   }
@@ -41,7 +47,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     robots: { index: false, follow: false },
     openGraph: {
       title, description, type: "website", locale: "tr_TR",
-      ...(e.has_image ? { images: [{ url: `${base}/gorsel/${e.slug}` }] } : {}),
+      ...(image ? { images: [{ url: image }] } : {}),
     },
   };
 }

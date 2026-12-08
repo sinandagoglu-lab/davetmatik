@@ -22,7 +22,23 @@ export type SinavCategory = {
   format?: string;
   /** Prize summary for the category, e.g. "4 umre + 150 ödül" */
   prize?: string;
+  /** Prize posters (afiş) for this category; a category may have several (e.g. 6. sınıf / 7–8. sınıf) */
+  posters?: SinavPoster[];
+  /** Detailed prize tables; several when the category has sub-groups */
+  prizeTables?: PrizeTable[];
 };
+
+export type SinavPoster = {
+  /** Full-size image URL (static /sablon/... or uploaded /gorsel/{slug}/afis/...) */
+  src: string;
+  /** Small version for cards and link previews (falls back to src) */
+  thumb?: string;
+  /** Sub-group label, e.g. "6. sınıf" */
+  label?: string;
+};
+
+export type PrizeItem = { name: string; qty: number; note?: string };
+export type PrizeTable = { title?: string; items: PrizeItem[] };
 
 export type SinavMilestone = {
   /** YYYY-MM-DD */
@@ -62,10 +78,71 @@ export const SIYER_2027: { name: string; external_url: string; date: string; tim
     rulesUrl: "https://siyersinavi-peygambersevdalilari.com/img/Yarisma-Sartnamesi-2027.pdf",
     prizes: "10 umre, 1.304 ödül (bilgisayar, tablet, drone, altın…) ve kurayla 40 gram altın",
     categories: [
-      { id: "k1", title: "1. Kategori", who: "4. ve 5. sınıf öğrencileri", book: "Sadullah Aydın — Gül Çağının Hikâyesi", format: "60 soru · 90 dk · 4 şık", prize: "402 ödül" },
-      { id: "k2", title: "2. Kategori", who: "6., 7. ve 8. sınıf öğrencileri", book: "Mehmet Ali Gönül — Peygamberimiz", format: "60 soru · 90 dk · 4 şık", prize: "602 ödül" },
-      { id: "k3", title: "3. Kategori", who: "Lise öğrencileri (ve örgün eğitimde okumayan 2011 sonrası doğumlular)", book: "Suat Çetin — Hidayet Rehberi Hz. Muhammed", format: "75 soru · 90 dk · 5 şık", prize: "4 umre + 150 ödül" },
-      { id: "k4", title: "4. Kategori", who: "Yetişkinler", book: "Suat Çetin — Hidayet Rehberi Hz. Muhammed", format: "75 soru · 90 dk · 5 şık", prize: "6 umre + 150 ödül" },
+      { id: "k1", title: "1. Kategori", who: "4. ve 5. sınıf öğrencileri", book: "Sadullah Aydın — Gül Çağının Hikâyesi", format: "60 soru · 90 dk · 4 şık", prize: "402 ödül",
+        posters: [{ src: "/sablon/siyer2027/afis-k1.jpg", thumb: "/sablon/siyer2027/afis-k1-kucuk.jpg" }],
+        prizeTables: [{ items: [
+          { name: "Dizüstü Bilgisayar", qty: 2, note: "En az i5 işlemci, 8 GB RAM, 15 inç ekran" },
+          { name: "Tablet", qty: 10, note: "8 inç" },
+          { name: "Bisiklet", qty: 5 },
+          { name: "1 Gram Altın", qty: 5 },
+          { name: "Akıllı Saat", qty: 15 },
+          { name: "Paten", qty: 20 },
+          { name: "Sırt Çantası", qty: 30 },
+          { name: "Dart Tahtası", qty: 50 },
+          { name: "Akıllı Bileklik", qty: 75, note: "Adımsayar, gelen aramaları görebilme" },
+          { name: "Eşarp / Futbol Topu", qty: 90 },
+          { name: "Satranç Takımı", qty: 100 },
+        ] }] },
+      { id: "k2", title: "2. Kategori", who: "6., 7. ve 8. sınıf öğrencileri", book: "Mehmet Ali Gönül — Peygamberimiz", format: "60 soru · 90 dk · 4 şık", prize: "602 ödül",
+        posters: [{ src: "/sablon/siyer2027/afis-k2-6.jpg", thumb: "/sablon/siyer2027/afis-k2-6-kucuk.jpg", label: "6. sınıf" }, { src: "/sablon/siyer2027/afis-k2-78.jpg", thumb: "/sablon/siyer2027/afis-k2-78-kucuk.jpg", label: "7. ve 8. sınıf" }],
+        prizeTables: [{ title: "6. sınıf", items: [
+          { name: "Dizüstü Bilgisayar", qty: 1 },
+          { name: "Tablet", qty: 5 },
+          { name: "Bisiklet", qty: 2 },
+          { name: "1 Gram Altın", qty: 2 },
+          { name: "Drone", qty: 7, note: "Katlanabilir, kameralı" },
+          { name: "Teleskop", qty: 6 },
+          { name: "Akıllı Saat", qty: 10 },
+          { name: "Dua/Semere Yayıncılık Kitap Seti", qty: 20 },
+          { name: "Sırt Çantası", qty: 20 },
+          { name: "Akıllı Bileklik", qty: 60, note: "Adımsayar, gelen aramaları görebilme" },
+          { name: "Eşarp / Futbol Topu", qty: 50 },
+          { name: "Satranç Takımı", qty: 118 },
+        ] }, { title: "7. ve 8. sınıf", items: [
+          { name: "Dizüstü Bilgisayar", qty: 2 },
+          { name: "Bisiklet", qty: 3 },
+          { name: "Çeyrek Altın", qty: 3 },
+          { name: "Tablet", qty: 8 },
+          { name: "Drone", qty: 8 },
+          { name: "Teleskop", qty: 8 },
+          { name: "Akıllı Saat", qty: 24 },
+          { name: "Dua/Semere Yayıncılık Kitap Seti", qty: 30 },
+          { name: "Akıllı Bileklik", qty: 115 },
+          { name: "Eşarp / Futbol Topu", qty: 100 },
+        ] }] },
+      { id: "k3", title: "3. Kategori", who: "Lise öğrencileri (ve örgün eğitimde okumayan 2011 sonrası doğumlular)", book: "Suat Çetin — Hidayet Rehberi Hz. Muhammed", format: "75 soru · 90 dk · 5 şık", prize: "4 umre + 150 ödül",
+        posters: [{ src: "/sablon/siyer2027/afis-k3.jpg", thumb: "/sablon/siyer2027/afis-k3-kucuk.jpg" }],
+        prizeTables: [{ items: [
+          { name: "Umre", qty: 4 },
+          { name: "Dizüstü Bilgisayar", qty: 2 },
+          { name: "Çeyrek Altın", qty: 5 },
+          { name: "Tablet", qty: 7 },
+          { name: "Drone", qty: 10 },
+          { name: "Bluetooth Kulaklık", qty: 10 },
+          { name: "Akıllı Saat", qty: 10 },
+          { name: "Dua/Semere Yayıncılık Kitap Seti", qty: 20 },
+          { name: "Ses Topu", qty: 86 },
+        ] }] },
+      { id: "k4", title: "4. Kategori", who: "Yetişkinler", book: "Suat Çetin — Hidayet Rehberi Hz. Muhammed", format: "75 soru · 90 dk · 5 şık", prize: "6 umre + 150 ödül",
+        posters: [{ src: "/sablon/siyer2027/afis-k4.jpg", thumb: "/sablon/siyer2027/afis-k4-kucuk.jpg" }],
+        prizeTables: [{ items: [
+          { name: "Umre", qty: 6 },
+          { name: "Dizüstü Bilgisayar", qty: 3 },
+          { name: "Yarım Altın", qty: 7 },
+          { name: "Çeyrek Altın", qty: 10 },
+          { name: "Kol Saati", qty: 30 },
+          { name: "Dua/Semere Yayıncılık Kitap Seti", qty: 100 },
+        ] }] },
     ],
     milestones: [
       { date: "2026-10-26", label: "Başvurular başladı", kind: "diger" },
@@ -176,7 +253,7 @@ const clip = (v: string, n = 200) => v.trim().slice(0, n);
  * category 2 does not silently move guests of category 3 into "category 2". New rows get the
  * next free id (k{max+1}). Guests whose category disappeared are cleared by updateEvent.
  */
-export function rowsToCategories(get: Get): SinavCategory[] {
+export function rowsToCategories(get: Get, extra?: (row: number) => Partial<SinavCategory>): SinavCategory[] {
   const rows: { id: string | null; c: Omit<SinavCategory, "id"> }[] = [];
   const used = new Set<string>();
   for (let i = 0; i < MAX_CATEGORIES; i++) {
@@ -186,7 +263,7 @@ export function rowsToCategories(get: Get): SinavCategory[] {
     const want = clip(get(`cat_${i}_id`), 8);
     const id = /^k\d{1,3}$/.test(want) && !used.has(want) ? want : null;
     if (id) used.add(id);
-    rows.push({ id, c: { title, who: clip(get(`cat_${i}_who`)), book: opt("book"), format: opt("format"), prize: opt("prize") } });
+    rows.push({ id, c: { title, who: clip(get(`cat_${i}_who`)), book: opt("book"), format: opt("format"), prize: opt("prize"), ...extra?.(i) } });
   }
   let next = Math.max(0, ...[...used].map((id) => Number(id.slice(1))));
   return rows.map(({ id, c }) => ({ id: id ?? `k${++next}`, ...c }));
@@ -211,4 +288,43 @@ export function rowsToMilestones(get: Get): SinavMilestone[] {
     out.push({ date, time: /^\d{1,2}:\d{2}$/.test(time) ? time : undefined, label, kind });
   }
   return out.sort((a, b) => a.date.localeCompare(b.date));
+}
+
+// ---------- Prize tables ----------
+/** Umre is listed separately from the counted prizes, as the şartname does. */
+export const isUmre = (it: PrizeItem) => /umre/i.test(it.name);
+
+export function prizeTotal(t: PrizeTable) {
+  return t.items.filter((it) => !isUmre(it)).reduce((n, it) => n + it.qty, 0);
+}
+
+/** Text format for the event form: "## Alt grup" starts a table; one item per line "Ad | Adet | Not". */
+export function prizeTablesToText(ts: PrizeTable[] | undefined) {
+  return (ts ?? []).map((t) => [
+    t.title ? `## ${t.title}` : "",
+    ...t.items.map((it) => [it.name, String(it.qty), it.note ?? ""].filter(Boolean).join(" | ")),
+  ].filter(Boolean).join("\n")).join("\n\n");
+}
+
+export function textToPrizeTables(text: string): PrizeTable[] {
+  const out: PrizeTable[] = [];
+  let cur: PrizeTable | null = null;
+  for (const raw of text.split("\n").slice(0, 200)) {
+    const l = raw.trim();
+    if (!l) continue;
+    const h = l.match(/^#+\s*(.+)$/);
+    if (h) { cur = { title: h[1].slice(0, 60), items: [] }; out.push(cur); continue; }
+    const [name, qty, note] = l.split("|").map((x) => x.trim());
+    const n = Number(String(qty ?? "").replace(/\D/g, ""));
+    if (!name || !n) continue;
+    if (!cur) { cur = { items: [] }; out.push(cur); }
+    if (cur.items.length < 40) cur.items.push({ name: name.slice(0, 80), qty: Math.min(n, 100000), note: note ? note.slice(0, 120) : undefined });
+  }
+  return out.filter((t) => t.items.length).slice(0, 6);
+}
+
+/** Only poster URLs we serve ourselves are accepted back from the form. */
+export function isOwnPosterUrl(src: string, slug: string) {
+  return /^\/sablon\/[a-z0-9-]+\/[a-z0-9-]+\.(jpg|png|webp)$/.test(src)
+    || new RegExp(`^/gorsel/${slug.replace(/[^a-z0-9-]/g, "")}/afis/[a-z0-9-]+\\.(jpg|png|webp)$`).test(src);
 }

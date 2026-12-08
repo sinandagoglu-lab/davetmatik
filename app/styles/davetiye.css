@@ -420,3 +420,46 @@
   .sx-tabbar [role=tab][aria-selected=true]::after { bottom: -8px; }
 }
 .inv-dark .sx-cta:focus-visible { outline-color: #fff; outline-offset: 3px; } /* purple ring is too faint on dark theme backgrounds */
+
+/* ---------- Category prize posters & prize tables ---------- */
+.sx-posters { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; margin-top: 14px; }
+.sx-posters.sm { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
+.sx-poster { position: relative; display: block; border-radius: 14px; overflow: hidden; border: 2px solid var(--c-ring, var(--t-line)); background: var(--t-surface-2); text-decoration: none; min-height: 44px; }
+.sx-poster img { display: block; width: 100%; aspect-ratio: 2 / 3; object-fit: cover; transition: transform .25s; }
+.sx-poster:hover img { transform: scale(1.03); }
+.sx-poster-cap { position: absolute; left: 6px; right: 6px; bottom: 6px; display: flex; align-items: center; gap: 5px; flex-wrap: wrap;
+  padding: 5px 9px; border-radius: 999px; background: rgba(0,0,0,.66); color: #fff; font-size: 12.5px; font-weight: 700; backdrop-filter: blur(4px); }
+.sx-poster-cap b { margin-right: auto; }
+.sx-poster:focus-visible { outline: 3px solid var(--t-accent); outline-offset: 2px; }
+.sx-cat-prizes { display: inline-flex; margin-top: 12px; min-height: 44px; align-items: center; }
+
+.sx-mycat-prize { display: grid; grid-template-columns: 96px 1fr; gap: 14px; align-items: center; text-decoration: none; color: inherit; }
+.sx-mycat-prize img { width: 96px; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 12px; box-shadow: 0 6px 18px -8px rgba(0,0,0,.45); }
+.sx-mycat-prize > span { display: grid; gap: 6px; justify-items: start; }
+.sx-mycat-prize b { font-size: 18px; line-height: 1.3; }
+.sx-mycat-prize small { color: var(--t-muted); font-size: 15px; }
+
+.sx-prize-jump { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0 4px; }
+.sx-prize-jump a { text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
+.sx-prize-cats { display: grid; gap: 16px; margin-top: 12px; }
+.sx-prize-cat { scroll-margin-top: 90px; background: var(--t-surface); color: var(--t-ink); border-radius: 22px; padding: 18px; border: 1px solid var(--t-line);
+  border-top: 6px solid var(--c-ring); box-shadow: var(--sh-card); }
+.sx-prize-cat.mine { box-shadow: 0 0 0 3px var(--c-ring), var(--sh-card); }
+.sx-prize-cat header { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.sx-prize-cat header > div { flex: 1; min-width: 160px; }
+.sx-prize-cat h3 { margin: 0; font-size: 20px; }
+.sx-prize-cat header small { color: var(--t-muted); font-size: 14.5px; }
+.sx-prize-sum { display: flex; align-items: center; gap: 8px; margin: 12px 0 0; padding: 10px 14px; border-radius: 12px; background: var(--c-bg); color: var(--c-fg); font-weight: 800; font-size: 16px; }
+.sx-ptable { margin-top: 16px; }
+.sx-ptable h4 { margin: 0 0 8px; font-size: 16px; display: inline-block; padding: 4px 12px; border-radius: 999px; background: var(--c-bg); color: var(--c-fg); }
+.sx-umre { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; padding: 10px 14px; border-radius: 12px;
+  background: linear-gradient(135deg, #fff4d6, #ffe7a8); color: #6b4300; font-weight: 800; font-size: 16px; border: 1px solid #f1cf74; }
+.sx-ptable table { width: 100%; border-collapse: collapse; font-size: 15.5px; }
+.sx-ptable th, .sx-ptable td { text-align: left; padding: 9px 4px; border-bottom: 1px solid var(--t-line); vertical-align: top; }
+.sx-ptable thead th { font-size: 12.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--t-muted); }
+.sx-ptable td small { display: block; color: var(--t-muted); font-size: 13px; margin-top: 2px; }
+.sx-ptable .n { text-align: right; font-variant-numeric: tabular-nums; font-weight: 800; width: 64px; }
+.sx-ptable tbody tr:nth-child(odd) td { background: color-mix(in srgb, var(--c-bg) 35%, transparent); }
+.sx-ptable tfoot th, .sx-ptable tfoot td { border: 0; padding-top: 12px; font-weight: 800; color: var(--c-fg); font-size: 16.5px; }
+.sx-note { margin: 12px 4px 0; font-size: 14px; opacity: .85; }
+.inv-dark .sx-note { color: #fff; }

@@ -1,8 +1,8 @@
-import { BookOpen, Building2, CalendarDays, ListChecks, Palette, PartyPopper } from "lucide-react";
+import { BookOpen, Building2, ImagePlus, CalendarDays, ListChecks, Palette, PartyPopper } from "lucide-react";
 import type { EventRow, User } from "@/lib/db";
 import { EVENT_TYPES } from "@/lib/util";
 import { DEFAULT_THEME, THEMES } from "@/lib/themes";
-import { MAX_CATEGORIES, MAX_MILESTONES, MILESTONE_KINDS, SIYER_2027, parseSinav } from "@/lib/sinav";
+import { MAX_CATEGORIES, MAX_MILESTONES, MILESTONE_KINDS, SIYER_2027, parseSinav, prizeTablesToText, prizeTotal } from "@/lib/sinav";
 import { catColor } from "@/lib/catColors";
 import EventIcon from "./EventIcon";
 
@@ -63,6 +63,29 @@ export default function EventForm({ user, e: existing, preset, action, submit }:
                     <input type="text" name={`cat_${i}_format`} defaultValue={c?.format ?? ""} placeholder="Sınav biçimi (60 soru · 90 dk)" aria-label="Sınav biçimi" />
                     <input type="text" name={`cat_${i}_prize`} defaultValue={c?.prize ?? ""} placeholder="Ödül (ör. 4 umre + 150 ödül)" aria-label="Ödül" />
                   </div>
+                  <details className="cat-more">
+                    <summary><ImagePlus size={16} aria-hidden="true" /> Afiş ve ödül listesi
+                      <small>{c?.posters?.length ? `${c.posters.length} afiş` : "afiş yok"}{c?.prizeTables?.length ? ` · ${c.prizeTables.reduce((n, t) => n + prizeTotal(t), 0)} ödül` : ""}</small></summary>
+                    {!!c?.posters?.length && (
+                      <div className="cat-posters">
+                        {c.posters.map((p) => (
+                          <label key={p.src} className="cat-poster">
+                            <input type="hidden" name={`cat_${i}_poster`} value={JSON.stringify(p)} />
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img src={p.thumb ?? p.src} alt={`${c.title}${p.label ? " — " + p.label : ""} afişi`} loading="lazy" />
+                            {p.label && <span className="cat-poster-label">{p.label}</span>}
+                            <span className="cat-poster-del"><input type="checkbox" name={`cat_${i}_poster_del`} value={p.src} /> Kaldır</span>
+                          </label>
+                        ))}
+                      </div>
+                    )}
+                    <div className="cat-upload">
+                      <input type="file" name={`cat_${i}_poster_new`} accept="image/jpeg,image/png,image/webp" multiple aria-label="Afiş yükle" />
+                      <input type="text" name={`cat_${i}_poster_label`} placeholder="Alt grup (isteğe bağlı, ör. 6. sınıf)" aria-label="Yüklenen afişin alt grubu" />
+                    </div>
+                    <label className="cat-prizes"><span>Ödül listesi <small>(her satıra: Ödül | Adet | Not — alt grup için &quot;## 6. sınıf&quot; başlığı)</small></span>
+                      <textarea name={`cat_${i}_prizes`} rows={6} defaultValue={prizeTablesToText(c?.prizeTables)} placeholder={"Dizüstü Bilgisayar | 2\nTablet | 10 | 8 inç\nUmre | 4"} /></label>
+                  </details>
                 </fieldset>
               );
             })}
