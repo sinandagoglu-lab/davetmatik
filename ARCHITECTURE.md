@@ -8,9 +8,13 @@ Bu belge kodun nasıl düzenlendiğini ve yeni özelliklerin **nereye** eklenmes
 app/                 Sayfalar ve HTTP uç noktaları (Next.js App Router)
   actions/           Sunucu işlemleri (form gönderimleri) — sadece doğrulama + repo çağrısı
   api/               JSON uç noktaları (düzenleyici, sağlık kontrolü, kılavuz)
-  d/[slug]/          Misafirin gördüğü davetiye sayfası (herkese açık)
-  panel/             Giriş gerektiren yönetim paneli
+  d/[slug]/          Misafirin gördüğü davetiye sayfası (herkese açık); takvim/ → .ics (?olay=basvuru-son)
+  panel/             Giriş gerektiren yönetim paneli; panel/[id]?sekme=davetliler|hatirlatmalar|istatistik
+    [id]/wa/[gid]    WhatsApp yönlendirmesi; ?h=<hatırlatma id> o hatırlatmanın metnini gönderir
+  styles/            themes.css (6 tema + desenli zemin), davetiye.css (sınav davetiyesi), panel.css
 components/          Ortak arayüz bileşenleri (TopBar, EventForm, Guide, …)
+  davetiye/          SinavInvitation (5 sekmeli sınav davetiyesi), SinavTabs (erişilebilir sekmeler), sinav-view.ts
+  panel/             GuestsTab, RemindersTab, StatsTab, PanelTabs, CatChip
 lib/
   db.ts              Veritabanı bağlantısı + sürümlü şema geçişleri (MIGRATIONS)
   repo/              VERİ ERİŞİM KATMANI — tüm SQL burada
@@ -19,7 +23,11 @@ lib/
   auth.ts            Oturum ve şifre işlemleri
   guide.ts           Uygulama içi kılavuz içeriği (turlar + ipuçları) — sadece veri
   guest-import.ts    Excel'den yapıştırılan listeyi ayrıştırma (saf fonksiyon)
-  util.ts            Etkinlik türleri, telefon/tarih biçimleme, mesaj şablonu
+  util.ts            Etkinlik türleri, telefon/tarih biçimleme, mesaj şablonu, durum etiketleri (statusLabels)
+  themes.ts          Tema listesi (CSS'i app/styles/themes.css)
+  sinav.ts           Sınav/yarışma verisi (events.extra_json): kategoriler, tarihler, Siyer 2027 şablonu
+  reminders.ts       Hatırlatma şablonları ve zamanlaması (saf fonksiyonlar, birim testli)
+  catColors.ts       Kategori renkleri
 public/editor.html   Canvas tabanlı davetiye düzenleyici (iframe içinde açılır)
 tests/               Birim testleri (*.test.ts) + uçtan uca test (e2e.mjs)
 ```
@@ -37,6 +45,16 @@ Böylece veritabanını değiştirmek (ör. PostgreSQL) sadece `lib/db.ts` ve `l
 | Görselleri S3/R2'ye taşımak | Yalnızca `lib/storage.ts` |
 | Yeni düzenleyici şablonu | `public/editor.html` → `TEMPLATES` ve `drawFrame` |
 | Mesaj (WhatsApp) metnini değiştirmek | `lib/util.ts` → `inviteMessage` |
+| Yeni tema | `lib/themes.ts` → `THEMES` + `app/styles/themes.css` içinde `.theme-<id>` bloğu |
+| Yeni hatırlatma | `lib/reminders.ts` (`sinavReminders` / `genericReminders`) + `tests/reminders.test.ts` |
+| Yeni hazır şablon (`?sablon=`) | `components/EventForm.tsx` → `PRESETS` |
+
+## Sınav / yarışma türü
+
+- Başvuru dış sitede yapılır (`events.external_url`); sınav verisi `events.extra_json` içinde (`lib/sinav.ts` → `SinavExtra`).
+- Davetli durumları aynı değerleri kullanır, etiketleri farklıdır: `bekliyor` = "Henüz başvurmadı", `katiliyor` = "Başvurdu", `katilmiyor` = "Katılmayacak". Kategori `guests.category`'de (`k1`, `k2`, …).
+- **Kategori id'leri kalıcıdır:** formda her satır gizli `cat_{i}_id` taşır; bir kategori silinince diğerlerinin id'si değişmez, silinen kategorideki davetlilerin kategorisi boşaltılır (`updateEvent` → `guests.pruneCategories`).
+- Tür değiştirilince (ör. sınav → düğün → sınav) sınav verisi silinmez; yalnızca sınav türünde kullanılır.
 
 ## Veritabanı geçişleri
 

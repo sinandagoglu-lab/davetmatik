@@ -28,7 +28,9 @@ export async function addGuest(eventId: number, fd: FormData) {
     category: cleanCategory(e, fd.get("category")),
   });
   revalidatePath(`/panel/${eventId}`);
-  redirect(`/panel/${eventId}#davetliler`);
+  // Confirmation in the URL: the user sees what happened and the page state is clearly "after the add"
+  // (redirecting to the same URL left a window where the old page was still interactive).
+  redirect(`/panel/${eventId}?ok=${encodeURIComponent(`${name} eklendi.`)}#davetliler`);
 }
 
 export async function importGuests(eventId: number, fd: FormData) {

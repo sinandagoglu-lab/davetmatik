@@ -97,17 +97,18 @@
 
 .sx-tabbar {
   position: sticky; top: 0; z-index: 25; padding: 8px 10px;
-  background: color-mix(in srgb, var(--t-surface) 88%, transparent);
+  /* nearly opaque: on dark themes a see-through bar dropped the inactive labels below 4.5:1 */
+  background: color-mix(in srgb, var(--t-surface) 97%, transparent);
   -webkit-backdrop-filter: saturate(1.4) blur(12px); backdrop-filter: saturate(1.4) blur(12px);
   border-bottom: 1px solid var(--t-line); box-shadow: 0 8px 24px -18px rgba(0, 0, 0, .45);
 }
 .sx-tabbar [role=tablist] { display: flex; gap: 4px; }
 .sx-tabbar [role=tab] {
-  flex: 1 1 auto; min-width: 0; min-height: 58px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
-  padding: 6px 4px; border-radius: 14px; text-decoration: none; color: var(--t-muted);
-  font-size: 13px; font-weight: 700; letter-spacing: -.01em; position: relative; transition: background .15s, color .15s;
+  flex: 1 1 0; min-width: max-content; min-height: 58px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  padding: 6px 4px; border-radius: 14px; text-decoration: none; color: color-mix(in srgb, var(--t-ink) 78%, var(--t-surface));
+  font-size: clamp(11.5px, 3.35vw, 13px); font-weight: 700; letter-spacing: -.01em; position: relative; transition: background .15s, color .15s;
 }
-.sx-tabbar [role=tab] span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sx-tabbar [role=tab] span { white-space: nowrap; } /* labels never truncate: tabs size to content (min-width: max-content) */
 .sx-tabbar [role=tab]:hover { color: var(--t-ink); background: var(--t-surface-2); }
 .sx-tabbar [role=tab]#tab-genel { --hue: var(--t-accent); }
 .sx-tabbar [role=tab]#tab-kategoriler { --hue: var(--sx-hue-kat); }
@@ -251,7 +252,8 @@
 .sx-keydates b { grid-area: b; font-size: 18px; }
 .sx-keydates .r { grid-area: r; font-size: 13.5px; font-weight: 800; color: var(--hue-ink); }
 .sx-keydates li.hl { margin: 0 -10px; padding: 12px 10px; border-radius: 14px; background: var(--hue-soft); border-bottom-color: transparent; }
-.sx-keydates .sx-more { margin-top: 10px; }
+.sx-keydates li.hl .k { color: color-mix(in srgb, var(--t-muted) 75%, var(--t-ink)); } /* muted on the tinted row was < 4.5:1 */
+.sx-keydates .sx-more { margin-top: 4px; min-height: 44px; } /* tap target */
 
 .sx-cats-line { display: flex; flex-direction: column; gap: 12px; }
 .sx-cats-chips { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -301,12 +303,12 @@
 .sx-tl-label { font-size: 18px; font-weight: 800; margin-top: 2px; line-height: 1.3; }
 .sx-tl-state { margin-top: 8px; }
 .sx-tl .tag { display: inline-block; padding: 3px 11px; border-radius: 999px; font-size: 13.5px; font-weight: 800; }
-.sx-tl .tag.past { background: var(--t-surface-2); color: var(--t-muted); }
+.sx-tl .tag.past { background: var(--t-surface-2); color: color-mix(in srgb, var(--t-muted) 80%, var(--t-ink)); }
 .sx-tl .tag.next { background: var(--hue-ink); color: #fff; }
 .sx-tl .tag.up { border: 1.5px solid var(--hue-line); color: var(--hue-ink); }
 /* past: muted */
 .sx-tl .st-past .dot { background: color-mix(in srgb, var(--t-muted) 70%, var(--t-surface)); border-color: transparent; color: #fff; }
-.sx-tl .st-past .sx-tl-body { background: color-mix(in srgb, var(--t-surface) 82%, transparent); box-shadow: none; }
+.sx-tl .st-past .sx-tl-body { background: color-mix(in srgb, var(--t-surface) 94%, var(--t-muted)); box-shadow: none; }
 .sx-tl .st-past .sx-tl-label { color: var(--t-muted); font-weight: 700; text-decoration: line-through; text-decoration-thickness: 1px; text-decoration-color: color-mix(in srgb, var(--t-muted) 60%, transparent); }
 /* next: highlighted with a pulsing ring */
 .sx-tl .st-next .dot { background: var(--hue-ink); border-color: var(--hue-ink); color: #fff; animation: sx-pulse 2s ease-out infinite; }
@@ -321,7 +323,7 @@
 .sx-tl .exam .dot { border-color: #d9a32a; color: #8a5a00; }
 .sx-tl .exam.st-next .dot { background: #b7791f; border-color: #b7791f; color: #fff; }
 .sx-ics { margin-top: 12px; height: 50px; font-size: 16px; width: 100%; border-radius: 14px; }
-.sx-ics-sm { margin-top: 10px; }
+.sx-ics-sm { margin-top: 10px; min-height: 44px; }
 @media (prefers-reduced-motion: reduce) { .sx-tl .st-next .dot, .sx-tabs .sx-panel { animation: none !important; } }
 
 /* ---------- Ödüller ---------- */
@@ -417,3 +419,4 @@
   .sx-tabbar [role=tab] { flex-direction: row; gap: 8px; font-size: 15px; min-height: 50px; }
   .sx-tabbar [role=tab][aria-selected=true]::after { bottom: -8px; }
 }
+.inv-dark .sx-cta:focus-visible { outline-color: #fff; outline-offset: 3px; } /* purple ring is too faint on dark theme backgrounds */

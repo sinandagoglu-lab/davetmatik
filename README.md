@@ -20,7 +20,10 @@ Canlı ortamda paylaşım linklerinin doğru alan adıyla üretilmesi için `PUB
 
 ## Özellikler
 - Kayıt / giriş: **Bireysel** veya **Firma** hesabı (firma: müşteri adı/telefonu, çoklu etkinlik paneli, arama)
-- Etkinlik türleri: düğün, nişan, söz, kına, sünnet, doğum günü, mevlit, kurumsal
+- Etkinlik türleri: düğün, nişan, söz, kına, sünnet, doğum günü, mevlit, kurumsal, **sınav / yarışma**
+- **6 davetiye teması** (Gül, Kum, Beyaz, Zümrüt, Lacivert, Klasik) — renkler + desenli zemin, tüm davetiyelerde
+- **Sınav / yarışma davetiyesi:** başvuru resmî sitede yapılır (başvuru linki); davetiyede Genel / Kategoriler / Takvim / Ödüller / Başvuru sekmeleri, geri sayım, kategori seçimi, "Başvurumu yaptım" bildirimi. Hazır şablon: `/panel/yeni?sablon=siyer2027`
+- Etkinlik paneli sekmeleri: **Davetliler** (kategori/durum filtreleri), **Hatırlatmalar** (tarihe göre hazır WhatsApp mesajları, kişiye özel tek tık gönderim), **İstatistik**
 - **Tasarım düzenleyici** (`public/editor.html`): fotoğraf arka planı, 6 şablon, 5 paylaşım boyutu, kolay/serbest mod (yazıları sürükle)
 - Davetli listesi: tek tek veya Excel'den yapıştırarak toplu ekleme
 - Her davetliye **kişiye özel link** ("Sayın Yılmaz Ailesi"), WhatsApp'a hazır mesajla tek tık gönderim

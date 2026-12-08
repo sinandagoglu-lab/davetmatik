@@ -42,7 +42,7 @@ test("tema ve durum etiketleri", () => {
 
 import { rowsToCategories, rowsToMilestones } from "../lib/sinav";
 
-test("sınav formu: kategori satırları okunur, boş başlıklı satır atlanır, id'ler yeniden sıralanır", () => {
+test("sınav formu: kategori satırları okunur, boş başlıklı satır atlanır, yeni id sırayla verilir", () => {
   const f: Record<string, string> = { cat_0_title: "1. Kategori", cat_0_who: "Çocuklar", cat_1_title: " ", cat_2_title: "Yetişkin", cat_2_prize: "6 umre" };
   const c = rowsToCategories((k) => f[k] ?? "");
   assert.deepEqual(c.map((x) => [x.id, x.title]), [["k1", "1. Kategori"], ["k2", "Yetişkin"]]);
@@ -60,4 +60,26 @@ test("sınav formu: tarih satırları; seçilen tür kullanılır, geçersiz tar
   assert.equal(m.length, 2);
   assert.deepEqual([m[0].kind, m[0].label, m[0].time], ["basvuru-son", "Son gün", undefined]);
   assert.deepEqual([m[1].kind, m[1].label, m[1].time], ["sinav", "Sınav günü", "11:00"]);
+});
+
+test("sınav formu: mevcut kategorilerin id'leri korunur (silinen kategori diğerlerini kaydırmaz)", () => {
+  // k1..k4 existed; the user cleared the title of category 2 and filled a new 5th row.
+  const f: Record<string, string> = {
+    cat_0_title: "1. Kategori", cat_0_id: "k1",
+    cat_1_title: "", cat_1_id: "k2",
+    cat_2_title: "3. Kategori", cat_2_id: "k3",
+    cat_3_title: "4. Kategori", cat_3_id: "k4",
+    cat_4_title: "Yeni",
+  };
+  const c = rowsToCategories((k) => f[k] ?? "");
+  assert.deepEqual(c.map((x) => x.id), ["k1", "k3", "k4", "k5"]);
+  // Tampered / duplicate ids are not trusted.
+  const g: Record<string, string> = { cat_0_title: "A", cat_0_id: "k2", cat_1_title: "B", cat_1_id: "k2", cat_2_title: "C", cat_2_id: "<x>" };
+  assert.deepEqual(rowsToCategories((k) => g[k] ?? "").map((x) => x.id), ["k2", "k3", "k4"]);
+});
+
+test("isEmptySinav: boş form verisi saklanmaz, dolu olan saklanır", async () => {
+  const { isEmptySinav, EMPTY_SINAV } = await import("../lib/sinav");
+  assert.equal(isEmptySinav({ ...EMPTY_SINAV }), true);
+  assert.equal(isEmptySinav(SIYER_2027.extra), false);
 });

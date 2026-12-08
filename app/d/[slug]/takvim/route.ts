@@ -4,7 +4,7 @@ import { milestone, parseSinav, type SinavMilestone } from "@/lib/sinav";
 
 const esc = (s: string) => s.replace(/[\;,]/g, (c) => "\\" + c).replace(/\n/g, "\\n");
 
-/** Exam events: all-day reminder for one milestone (e.g. ?olay=basvuru-son), with an alarm the day before. */
+/** Exam events: calendar entry for one milestone (timed when it has a time, else all-day) (e.g. ?olay=basvuru-son), with an alarm the day before. */
 function milestoneIcs(slug: string, title: string, url: string | null, m: SinavMilestone) {
   const d = m.date.replace(/-/g, "");
   const next = new Date(m.date + "T12:00:00"); next.setDate(next.getDate() + 1);
@@ -15,7 +15,13 @@ function milestoneIcs(slug: string, title: string, url: string | null, m: SinavM
     "BEGIN:VEVENT",
     `UID:${slug}-${m.kind ?? "tarih"}@davetmatik`,
     `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, "").slice(0, 15)}Z`,
-    `DTSTART;VALUE=DATE:${d}`, `DTEND;VALUE=DATE:${end}`,
+    // With a time (e.g. "Sınav günü 11:00") the entry is timed (2 h), otherwise all-day.
+    ...(m.time && /^\d{1,2}:\d{2}$/.test(m.time)
+      ? (() => {
+        const [hh, mm] = m.time.split(":").map(Number);
+        return [`DTSTART;TZID=Europe/Istanbul:${d}T${p(hh)}${p(mm)}00`, `DTEND;TZID=Europe/Istanbul:${d}T${p(Math.min(hh + 2, 23))}${p(mm)}00`];
+      })()
+      : [`DTSTART;VALUE=DATE:${d}`, `DTEND;VALUE=DATE:${end}`]),
     `SUMMARY:${esc(`${m.label} – ${title}`)}`,
     ...(url ? [`DESCRIPTION:${esc(`Başvuru formu: ${url}`)}`, `URL:${url}`] : []),
     "BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${esc(m.label)}`, "TRIGGER:-PT15H", "END:VALARM",
@@ -27,7 +33,10 @@ function milestoneIcs(slug: string, title: string, url: string | null, m: SinavM
 export async function GET(req: Request, { params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const e = events.bySlug(slug);
-  const kind = new URL(req.url).searchParams.get("olay");
+  // Exam events: the plain link (no ?olay=) adds the "Sınav günü" milestone when there is one,
+  // so the calendar entry matches the countdown on the invitation page.
+  const kind = new URL(req.url).searchParams.get("olay")
+    ?? (e?.type === "sinav" && milestone(parseSinav(e.extra_json), "sinav") ? "sinav" : null);
   if (e && kind && e.type === "sinav") {
     const m = milestone(parseSinav(e.extra_json), kind as NonNullable<SinavMilestone["kind"]>);
     if (!m) return new Response("Bulunamadı", { status: 404 });

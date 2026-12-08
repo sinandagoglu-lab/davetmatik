@@ -1,6 +1,6 @@
 import Link from "next/link";
 import {
-  BarChart3, BookOpen, Building2, CircleHelp, MessageCircle, Palette, PartyPopper, Rocket, Users,
+  BarChart3, BookOpen, Building2, CircleHelp, GraduationCap, MessageCircle, Palette, PartyPopper, Rocket, Users,
 } from "lucide-react";
 import TopBar from "@/components/TopBar";
 
@@ -65,6 +65,14 @@ const SECTIONS = [
       <li>Her davetli için <b>gönderildi → açtı → cevapladı</b> zamanlarını görürsünüz. Açıp cevap vermeyenlere hatırlatma yapabilirsiniz.</li>
       <li>Misafirler cevaplarını aynı linkten <b>değiştirebilir</b>; not ve iyi dileklerini de bırakabilir.</li>
       <li><b>Excel</b> düğmesi tüm listeyi (durum, kişi sayısı, notlar, linkler) indirir. Salon ve catering ile paylaşmak için idealdir.</li>
+    </ul>
+  ) },
+  { id: "sinav", icon: GraduationCap, color: "green", title: "Sınav / yarışma davetiyesi", body: (
+    <ul>
+      <li><b>Kurulum:</b> <Link href="/panel/yeni?sablon=siyer2027">Siyer Yarışması 2027 şablonunu</Link> açın. Kategoriler, kitaplar, önemli tarihler, ödüller ve resmî başvuru linki hazır gelir; kontrol edip <b>Kaydet</b>&apos;e basın. Kendi yarışmanız için türü <b>Sınav / Yarışma</b> seçip bölümleri doldurabilirsiniz.</li>
+      <li>Başvuru <b>resmî sitede</b> yapılır: davetiyedeki “Başvuru formuna git” düğmesi oraya açılır. Davetiyede Genel, Kategoriler, Takvim, Ödüller ve Başvuru sekmeleri ile geri sayım bulunur.</li>
+      <li><b>Davetliler:</b> listeyi Excel&apos;den kategorisiyle yapıştırın (ör. <i>Ahmet Yılmaz; 0532…; 2</i>). Kişi başvurunca davetiyesinden “Başvurumu yaptım”a dokunur; panelde <b>Başvurdu</b> olarak görünür. Telefonla bildirenleri durum kutusundan siz işaretleyebilirsiniz.</li>
+      <li><b>Hatırlatmalar</b> sekmesi her mesajın ne zaman ve kime gideceğini gösterir (son başvuruya 1 hafta kala, yarın son gün, kategorinin kitabı, sınav yerleri, sınavdan önceki akşam, sonuçlar). Kişiye özel <b>WhatsApp</b> düğmesine basın ya da metni kopyalayıp gruba yapıştırın. <b>İstatistik</b> sekmesi kategorilere göre başvuru oranını gösterir.</li>
     </ul>
   ) },
   { id: "firma", icon: Building2, color: "blue", title: "Organizasyon firmaları için", body: (

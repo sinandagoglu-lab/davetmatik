@@ -65,6 +65,13 @@ export const guests = {
     db().prepare("UPDATE guests SET category = ? WHERE id = ?").run(category, guestId);
   },
 
+  /** Clear categories that no longer exist in the event (after categories were deleted). */
+  pruneCategories(eventId: number, validIds: string[]) {
+    const ph = validIds.map(() => "?").join(",");
+    db().prepare(`UPDATE guests SET category = NULL WHERE event_id = ? AND category IS NOT NULL${validIds.length ? ` AND category NOT IN (${ph})` : ""}`)
+      .run(eventId, ...validIds);
+  },
+
   markViewed(guestId: number) {
     db().prepare("UPDATE guests SET viewed_at = datetime('now') WHERE id = ? AND viewed_at IS NULL").run(guestId);
   },

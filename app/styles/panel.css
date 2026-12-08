@@ -106,7 +106,7 @@
 .rem-people summary::-webkit-details-marker { display: none; }
 .rem-people summary .count { background: rgba(255, 255, 255, .22); padding: 1px 8px; border-radius: 999px; font-size: 12px; }
 .rem-people[open] summary { background: #16a34a; }
-.rem-people ul { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 2px; }
+.rem-people ul { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; } /* long names must not widen the page */
 .rem-people li { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; }
 .rem-people li:nth-child(odd) { background: #faf9fc; }
 .rem-people li .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }

@@ -139,7 +139,7 @@ export default function SinavInvitation({ e, guest, sp, closed }: { e: EventRow;
           {applied ? (
             <div className="sx-card sx-applied">
               <span className="sx-ptile green" aria-hidden="true"><CheckCircle2 size={22} /></span>
-              <div><b>Başvurunuz kayıtlı</b><p>{milestoneText(tl, "yer-ilan") ? <>Sınav yerleri <b>{milestoneText(tl, "yer-ilan")}</b> itibarıyla bildirilecek. </> : null}Sınav: <b>{dateTime(v.exam)}</b>.</p></div>
+              <div><b>Başvurunuz kayıtlı</b><p>{appliedText(tl, v)}</p></div>
             </div>
           ) : cta("genel")}
 
@@ -151,15 +151,15 @@ export default function SinavInvitation({ e, guest, sp, closed }: { e: EventRow;
             </a>
           )}
 
-          <div className="sx-card sx-keydates">
-            <h3><CalendarClock size={19} aria-hidden="true" /> Önemli 3 tarih</h3>
+          {(v.deadline || v.exam || v.result) && <div className="sx-card sx-keydates">
+            <h3><CalendarClock size={19} aria-hidden="true" /> Önemli {[v.deadline, v.exam, v.result].filter(Boolean).length === 3 ? "3 tarih" : "tarihler"}</h3>
             <ul>
               {v.deadline && <li><span className="k">Son başvuru</span><b>{shortDate(v.deadline.date)}</b><span className="r">{daysLeft(v.deadlineDays) || "Geçti"}</span></li>}
               {v.exam && <li className="hl"><span className="k">Sınav</span><b>{dateTime(v.exam)}</b><span className="r">{daysLeft(v.examDays) || "Geçti"}</span></li>}
               {v.result && <li><span className="k">Sonuçlar</span><b>{shortDate(v.result.date)}</b><span className="r">{daysLeft(tl.find((m) => m.kind === "sonuc")?.days ?? null) || "Açıklandı"}</span></li>}
             </ul>
             <a className="sx-more" href="#takvim">Tüm takvim <ArrowRight size={16} aria-hidden="true" /></a>
-          </div>
+          </div>}
 
           {cats.length > 0 && (
             <a className="sx-card sx-cats-line" href="#kategoriler">
@@ -224,7 +224,7 @@ export default function SinavInvitation({ e, guest, sp, closed }: { e: EventRow;
         <section id="takvim" role="tabpanel" aria-labelledby="tab-takvim" className="sx-panel hue-takvim" tabIndex={-1}>
           <PanelHead icon={<CalendarDays size={24} />} eyebrow="Takvim" title="Önemli tarihler"
             sub="Sıradaki adım vurgulanmıştır. Sınav gününü telefonunuzun takvimine ekleyebilirsiniz." />
-          {tl.length === 0 && v.exam && <p className="sx-empty">Sınav: {dateTime(v.exam)}</p>}
+          {tl.length === 0 && <p className="sx-empty">{v.exam ? `Sınav: ${dateTime(v.exam)}` : "Tarih bilgisi henüz eklenmedi."}</p>}
           <ol className="sx-tl">
             {tl.map((m, i) => {
               const exam = m.kind === "sinav";
@@ -239,7 +239,7 @@ export default function SinavInvitation({ e, guest, sp, closed }: { e: EventRow;
                         : m.state === "next" ? <span className="tag next">Sıradaki · {daysLeft(m.days)}</span>
                         : <span className="tag up">Yaklaşan · {daysLeft(m.days)}</span>}
                     </div>
-                    {exam && m.state !== "past" && e.date && (
+                    {exam && m.state !== "past" && (
                       <a className="btn sx-ics" href={`/d/${e.slug}/takvim`}><CalendarPlus size={18} /> Takvime ekle</a>
                     )}
                     {m.kind === "basvuru-son" && m.state !== "past" && (
@@ -250,7 +250,7 @@ export default function SinavInvitation({ e, guest, sp, closed }: { e: EventRow;
               );
             })}
           </ol>
-          {tl.length > 0 && !tl.some((m) => m.kind === "sinav") && e.date && (
+          {!tl.some((m) => m.kind === "sinav") && e.date && (v.examDays ?? 0) >= 0 && (
             <a className="btn sx-ics" href={`/d/${e.slug}/takvim`}><CalendarPlus size={18} /> Sınavı takvime ekle</a>
           )}
         </section>
@@ -322,6 +322,7 @@ export default function SinavInvitation({ e, guest, sp, closed }: { e: EventRow;
                 {sp.hata && <div className="alert alert-error"><AlertCircle size={18} />{sp.hata}</div>}
                 {sp.tesekkur && guest && <Thanks g={guest} v={v} slug={e.slug} />}
                 {(closed || sp.kapali) && canAnswer && <div className="alert alert-error"><AlertCircle size={18} />Bildirim süresi doldu. Lütfen davet edenle iletişime geçin.</div>}
+                {guest && closed && <p className="sx-now">Durumunuz: {statusChip}</p>}
 
                 {guest && !closed && (
                   <form action={applyRespond.bind(null, guest.token)} className="sx-answer-form">
@@ -393,9 +394,20 @@ export default function SinavInvitation({ e, guest, sp, closed }: { e: EventRow;
   );
 }
 
-function milestoneText(tl: ReturnType<typeof timeline>, kind: string) {
-  const m = tl.find((t) => t.kind === kind);
-  return m ? shortDate(m.date) : null;
+/** Status line for a guest who applied; past dates are told in the past tense. */
+function appliedText(tl: ReturnType<typeof timeline>, v: ReturnType<typeof sinavView>) {
+  const yer = tl.find((t) => t.kind === "yer-ilan");
+  const examPast = v.examDays !== null && v.examDays < 0;
+  return (
+    <>
+      {yer && !examPast ? (yer.state === "past"
+        ? <>Sınav yerleri <b>{shortDate(yer.date)}</b> itibarıyla bildirildi; resmî siteden kontrol edin. </>
+        : <>Sınav yerleri <b>{shortDate(yer.date)}</b> itibarıyla bildirilecek. </>) : null}
+      {v.exam ? (examPast
+        ? <>Sınav <b>{dateTime(v.exam)}</b> tarihinde yapıldı.{v.result ? <> Sonuçlar: <b>{shortDate(v.result.date)}</b>.</> : null}</>
+        : <>Sınav: <b>{dateTime(v.exam)}</b>.</>) : null}
+    </>
+  );
 }
 
 function Thanks({ g, v, slug }: { g: Guest; v: ReturnType<typeof sinavView>; slug: string }) {
@@ -403,8 +415,8 @@ function Thanks({ g, v, slug }: { g: Guest; v: ReturnType<typeof sinavView>; slu
     <div className="sx-thanks yes" role="status">
       <span className="big" aria-hidden="true"><CheckCircle2 size={30} /></span>
       <b>Tebrikler, başvurunuzu not ettik!</b>
-      <p>Sınav yeriniz açıklandığında kontrol etmeyi unutmayın. Sınav: <b>{dateTime(v.exam)}</b>.</p>
-      <a className="btn" href={`/d/${slug}/takvim`}><CalendarPlus size={16} /> Sınavı takvime ekle</a>
+      <p>Sınav yeriniz açıklandığında kontrol etmeyi unutmayın.{v.exam ? <> Sınav: <b>{dateTime(v.exam)}</b>.</> : null}</p>
+      {v.exam && (v.examDays ?? 0) >= 0 && <a className="btn" href={`/d/${slug}/takvim`}><CalendarPlus size={16} /> Sınavı takvime ekle</a>}
     </div>
   );
   if (g.status === "katilmiyor") return (

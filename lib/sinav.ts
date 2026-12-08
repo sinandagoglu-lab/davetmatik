@@ -170,16 +170,31 @@ export const MILESTONE_KINDS: { id: NonNullable<SinavMilestone["kind"]>; label: 
 type Get = (key: string) => string;
 const clip = (v: string, n = 200) => v.trim().slice(0, n);
 
-/** Read cat_{i}_title/who/book/format/prize rows; rows without a title are dropped; ids renumbered k1..kn. */
+/**
+ * Read cat_{i}_title/who/book/format/prize(/id) rows; rows without a title are dropped.
+ * Ids are STABLE: a row that carries an existing id (hidden cat_{i}_id) keeps it, so deleting
+ * category 2 does not silently move guests of category 3 into "category 2". New rows get the
+ * next free id (k{max+1}). Guests whose category disappeared are cleared by updateEvent.
+ */
 export function rowsToCategories(get: Get): SinavCategory[] {
-  const out: SinavCategory[] = [];
+  const rows: { id: string | null; c: Omit<SinavCategory, "id"> }[] = [];
+  const used = new Set<string>();
   for (let i = 0; i < MAX_CATEGORIES; i++) {
     const title = clip(get(`cat_${i}_title`), 80);
     if (!title) continue;
     const opt = (k: string) => clip(get(`cat_${i}_${k}`)) || undefined;
-    out.push({ id: `k${out.length + 1}`, title, who: clip(get(`cat_${i}_who`)), book: opt("book"), format: opt("format"), prize: opt("prize") });
+    const want = clip(get(`cat_${i}_id`), 8);
+    const id = /^k\d{1,3}$/.test(want) && !used.has(want) ? want : null;
+    if (id) used.add(id);
+    rows.push({ id, c: { title, who: clip(get(`cat_${i}_who`)), book: opt("book"), format: opt("format"), prize: opt("prize") } });
   }
-  return out;
+  let next = Math.max(0, ...[...used].map((id) => Number(id.slice(1))));
+  return rows.map(({ id, c }) => ({ id: id ?? `k${++next}`, ...c }));
+}
+
+/** True when the exam data holds nothing worth keeping (used when the event is not an exam). */
+export function isEmptySinav(x: SinavExtra) {
+  return !x.organizer && !x.prizes && !x.rulesUrl && !x.categories.length && !x.milestones.length && !x.checklist.length && !x.examDay.length;
 }
 
 /** Read ms_{i}_date/time/label/kind rows; rows without a valid date are dropped; sorted by date. */

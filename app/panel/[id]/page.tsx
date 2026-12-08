@@ -36,8 +36,9 @@ export default async function EventPanel({ params, searchParams }: {
   const reminders = remindersFor(e, new Date());
   const dueToday = reminders.filter((r) => r.state === "bugun" && all.some((g) => matches(r, g) && g.phone && !sentFor(r, g))).length;
   const upcoming = reminders.filter((r) => r.state === "yakinda").length;
-  const days = daysUntil(e.date);
   const son = x ? milestone(x, "basvuru-son") : undefined;
+  // Exam events: count down to the "Sınav günü" milestone (same source as the invitation page).
+  const days = daysUntil((x && milestone(x, "sinav")?.date) || e.date);
   const sonDays = son ? daysUntil(son.date) : null;
 
   // Guidance: what should the user do next?

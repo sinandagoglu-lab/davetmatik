@@ -55,6 +55,7 @@ export default function EventForm({ user, e: existing, preset, action, submit }:
               return (
                 <fieldset key={i} className="cat-row" style={{ "--c": col.ring, "--c-bg": col.bg, "--c-fg": col.fg } as React.CSSProperties}>
                   <legend><b>{i + 1}</b>{col.label}</legend>
+                  {c && <input type="hidden" name={`cat_${i}_id`} value={c.id} />}
                   <input type="text" name={`cat_${i}_title`} defaultValue={c?.title ?? ""} placeholder={`${i + 1}. Kategori`} aria-label={`${i + 1}. kategori başlığı`} />
                   <input type="text" name={`cat_${i}_who`} defaultValue={c?.who ?? ""} placeholder="Kimler katılabilir (ör. 4. ve 5. sınıflar)" aria-label="Kimler katılabilir" />
                   <input type="text" name={`cat_${i}_book`} defaultValue={c?.book ?? ""} placeholder="Kitap (Yazar — Kitap adı)" aria-label="Kitap" />
