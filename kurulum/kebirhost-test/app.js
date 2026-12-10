@@ -49,6 +49,7 @@ function report() {
       db.close();
       return `CALISIYOR (${n} kayit)`;
     }),
+    `Nginx Unit altinda mi: ${process.env.NXT_UNIT_INIT ? "EVET" : "hayir"}`,
     check("fetch (dis baglanti)", () => typeof fetch === "function" ? "var" : "yok"),
   ];
   return lines.join("\n") + "\n";
@@ -57,7 +58,12 @@ function report() {
 const text = report();
 try { fs.writeFileSync(path.join(__dirname, "tani.txt"), text); } catch { /* yazılamazsa da devam */ }
 
-require("http")
+// Nginx Unit altında (NXT_UNIT_INIT tanımlı) Unit'in http modülü kullanılmalı; yoksa sayfa 503 verir.
+let http = require("http");
+if (process.env.NXT_UNIT_INIT) {
+  try { http = require("unit-http"); } catch { /* rapor tani.txt'de: unit-http bulunamadı */ }
+}
+http
   .createServer((req, res) => {
     res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" });
     res.end(report() + `\nIstek: ${req.method} ${req.url}\n`);

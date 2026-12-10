@@ -3,7 +3,7 @@
 # İçinde: Next.js standalone sunucusu + statik dosyalar + baslat.js + ayarlar.env.ornek
 set -euo pipefail
 cd "$(dirname "$0")/.."
-npm run build
+DAVETMATIK_COMPRESS=0 npm run build
 out=dist/davetmatik
 rm -rf "$out" && mkdir -p "$out"
 cp -r .next/standalone/. "$out/"

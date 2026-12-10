@@ -40,7 +40,8 @@ Gereken dosyalar (`npm run build` yerine `kurulum/paketle.sh` ile üretilir):
 | node:sqlite | **CALISIYOR** | Node sürümü eski; yukarıdaki ile aynı |
 | Diske yazma | **CALISIYOR** | Klasör izinleri; Kebirhost'a sorulur |
 | Platform / glibc | linux x64, glibc 2.28+ | Görsel küçültme (sharp) çalışmayabilir |
-| unit-http | bilgi amaçlı | Sayfa açıldıysa önemli değil |
+| unit-http modulu | bir dosya yolu (HATA değil) | **Gerekli.** Kebirhost'tan Unit'in Node.js modülünü (unit-http) uygulamaya erişilebilir yapması istenir |
+| Nginx Unit altinda mi | EVET | Uygulama Unit dışında çalışıyor demektir; panel ayarına bakılır |
 
 ---
 
@@ -68,7 +69,19 @@ Başlatma hatası olursa `davetmatik/veri/baslatma-hatasi.txt` dosyasına yazıl
 2. Yeni zip'i yükle, üzerine çıkart. `veri/` ve `ayarlar.env` korunur; zip bunları içermez.
 3. Nginx Unit'te uygulamayı yeniden başlat.
 
+## Test edildi
+
+Paket, Kebirhost'un kullandığı Nginx Unit (1.34) altında Node.js 22 ile çalıştırıldı ve 33 uçtan uca testin hepsini geçti
+(kayıt, etkinlik, davetiye, LCV, afiş yükleme, sırayla gönderim). `baslat.js` Unit'i kendisi algılar:
+
+- Node'un http modülünü Unit'inkiyle değiştirir (panelde "Argümanlar" boş kalabilir),
+- Next.js'in kendine yaptığı istekleri `PUBLIC_BASE_URL` adresine yönlendirir (bu yüzden o satır **zorunlu**),
+- Paket Next.js sıkıştırması kapalı derlenir (Unit altında bozuk yanıt üretiyordu).
+
 ## Dikkat
+
+- Yükleme sınırı: afiş yüklemeleri 6 MB'a kadar. Unit'in varsayılan istek sınırı 8 MB'tır;
+  büyük afişlerde "413" hatası görülürse Kebirhost'tan `max_body_size` değerinin artırılması istenir.
 
 - Disk: paket ~70 MB; yüklenen afiş ve fotoğraflar zamanla büyür. Hesapta ~1,2 GB boş yer var.
 - `ayarlar.env` WhatsApp anahtarı gibi gizli bilgiler içerebilir; `public_html` içine koymayın, kimseyle paylaşmayın.

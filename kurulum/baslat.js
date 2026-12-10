@@ -31,4 +31,37 @@ process.on("uncaughtException", (e) => {
   throw e;
 });
 
+// Nginx Unit altında çalışıyorsak (Unit, uygulamaya NXT_UNIT_INIT verir) Node'un http modülünü
+// Unit'inkiyle değiştiren yükleyiciyi kendimiz yükleriz: panelde ek "argüman" gerekmez.
+if (process.env.NXT_UNIT_INIT) {
+  try {
+    // unit-http/loader yalnızca "node --require" ile çalışır; aynı yamayı burada yapıyoruz.
+    const { Module } = require("module");
+    if (!Module.prototype.require.__unit_loader) {
+      const http = require("unit-http/http");
+      const original = Module.prototype.require;
+      Module.prototype.require = function (id) {
+        if (id === "http" || id === "node:http" || id === "unit-http") return http;
+        return original.apply(this, arguments);
+      };
+      Module.prototype.require.__unit_loader = true;
+    }
+    // unit-http sunucu adresini hep 127.0.0.1:80 bildirir; Next bu adresle kendine istek atar
+    // (form/sunucu işlemlerinden sonraki yönlendirme). Bunu sitenin gerçek adresine çeviriyoruz.
+    const own = (process.env.PUBLIC_BASE_URL || "").replace(/\/$/, "");
+    if (own) {
+      const t0 = Date.now();
+      const fix = setInterval(() => {
+        const cur = process.env.__NEXT_PRIVATE_ORIGIN;
+        if (cur && cur !== own) process.env.__NEXT_PRIVATE_ORIGIN = own;
+        if ((cur && cur !== own) || Date.now() - t0 > 30000) clearInterval(fix);
+      }, 25);
+      fix.unref();
+    }
+  } catch (e) {
+    try { fs.appendFileSync(logFile, `[${new Date().toISOString()}] unit-http bulunamadı: ${e && e.message}\n`); } catch {}
+    throw e;
+  }
+}
+
 require("./server.js");
